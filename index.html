@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBlist モックアップ一覧</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f0f2f5; min-height: 100vh; }
+    .header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: white; padding: 40px 24px; text-align: center;
+    }
+    .header h1 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+    .header p { font-size: 14px; opacity: 0.7; }
+    .container { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
+    .section-title {
+      font-size: 13px; font-weight: 500; color: #888; text-transform: uppercase;
+      letter-spacing: 1px; margin-bottom: 12px; margin-top: 24px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .material-icons { font-size: 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .card {
+      background: white; border-radius: 12px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      text-decoration: none; color: #333; transition: all 0.2s;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card-icon .material-icons { font-size: 22px; color: white; }
+    .icon-blue { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+    .icon-purple { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .icon-navy { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+    .card-text { font-size: 14px; font-weight: 500; }
+    .card-desc { font-size: 11px; color: #999; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>CBlist モックアップ一覧</h1>
+    <p>キャッシュバック振込管理システム UI モックアップ</p>
+  </div>
+  <div class="container">
+    <div class="section-title"><span class="material-icons">storefront</span>店舗スタッフ画面</div>
+    <div class="card-grid">
+      <a class="card" href="store-select.html">
+        <div class="card-icon icon-blue"><span class="material-icons">store</span></div>
+        <div><div class="card-text">店舗選択</div><div class="card-desc">店舗を選んで受付開始</div></div>
+      </a>
+      <a class="card" href="store-reception.html">
+        <div class="card-icon icon-blue"><span class="material-icons">qr_code_2</span></div>
+        <div><div class="card-text">受付画面</div><div class="card-desc">2ステップ受付 + QR生成</div></div>
+      </a>
+      <a class="card" href="store-history.html">
+        <div class="card-icon icon-blue"><span class="material-icons">history</span></div>
+        <div><div class="card-text">受付履歴</div><div class="card-desc">承認・保留・編集・検索</div></div>
+      </a>
+    </div>
+
+    <div class="section-title"><span class="material-icons">admin_panel_settings</span>管理画面</div>
+    <div class="card-grid">
+      <a class="card" href="admin-dashboard.html">
+        <div class="card-icon icon-navy"><span class="material-icons">dashboard</span></div>
+        <div><div class="card-text">ダッシュボード</div><div class="card-desc">サマリー・チャート・アラート</div></div>
+      </a>
+      <a class="card" href="admin-data.html">
+        <div class="card-icon icon-navy"><span class="material-icons">table_chart</span></div>
+        <div><div class="card-text">データ管理</div><div class="card-desc">19列テーブル・重複検出・保留</div></div>
+      </a>
+      <a class="card" href="admin-expired.html">
+        <div class="card-icon icon-navy"><span class="material-icons">warning</span></div>
+        <div><div class="card-text">期限切れアラート</div><div class="card-desc">3段階重篤度・通知・無効化</div></div>
+      </a>
+      <a class="card" href="admin-templates.html">
+        <div class="card-icon icon-navy"><span class="material-icons">email</span></div>
+        <div><div class="card-text">メールテンプレート</div><div class="card-desc">8テンプレート・ライブプレビュー</div></div>
+      </a>
+    </div>
+
+    <div class="section-title"><span class="material-icons">person</span>顧客フォーム</div>
+    <div class="card-grid">
+      <a class="card" href="form-consent.html">
+        <div class="card-icon icon-purple"><span class="material-icons">fact_check</span></div>
+        <div><div class="card-text">Step 1: 同意確認</div><div class="card-desc">3項目の同意チェック（日英）</div></div>
+      </a>
+      <a class="card" href="form-input.html">
+        <div class="card-icon icon-purple"><span class="material-icons">edit</span></div>
+        <div><div class="card-text">Step 2: 情報入力</div><div class="card-desc">口座情報・住所・続柄</div></div>
+      </a>
+      <a class="card" href="customer-form.html">
+        <div class="card-icon icon-purple"><span class="material-icons">check_circle</span></div>
+        <div><div class="card-text">Step 3: 確認・送信</div><div class="card-desc">入力内容確認・送信・完了</div></div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>データ管理 - キャッシュバック振込管理システム</title>
+
+  <!-- CDNライブラリ -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    /* リセットとベーススタイル */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Roboto', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    /* サイドバー */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 240px;
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-subtitle {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .nav-item .material-icons {
+      font-size: 20px;
+    }
+
+    .nav-item span {
+      font-size: 14px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: #4a69bd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-details {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    /* メインコンテンツ */
+    .main-content {
+      margin-left: 240px;
+      padding: 24px;
+    }
+
+    /* ページヘッダー */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* サマリーカード */
+    .summary-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary-item {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-item .material-icons {
+      font-size: 24px;
+    }
+
+    .summary-item.pending .material-icons { color: #f59e0b; }
+    .summary-item.completed .material-icons { color: #10b981; }
+    .summary-item.invalid .material-icons { color: #9ca3af; }
+    .summary-item.reentry .material-icons { color: #ef4444; }
+
+    .summary-item-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-item-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .summary-item-label {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* フィルタカード */
+    .filter-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filter-field {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .filter-field.small {
+      flex: 0 0 120px;
+    }
+
+    .filter-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .filter-input, .filter-select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5a6fd6;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #666;
+      border: 1px solid #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f5f5;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn .material-icons {
+      font-size: 18px;
+    }
+
+    /* 一括操作バー */
+    .bulk-actions {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    .bulk-actions.show {
+      display: flex;
+    }
+
+    .bulk-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bulk-count {
+      font-size: 14px;
+    }
+
+    .bulk-count strong {
+      font-size: 18px;
+    }
+
+    .bulk-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bulk-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-family: inherit;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .bulk-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .bulk-btn .material-icons {
+      font-size: 16px;
+    }
+
+    /* テーブルカード */
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1200px;
+    }
+
+    .data-table th {
+      background: #f8f9fa;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #555;
+      border-bottom: 2px solid #e0e0e0;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    .data-table th:first-child {
+      padding-left: 20px;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      white-space: nowrap;
+    }
+
+    .data-table td:first-child {
+      padding-left: 20px;
+    }
+
+    .data-table tr:hover {
+      background: #fafafa;
+    }
+
+    .data-table input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* ステータスバッジ */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-completed { background: #d1fae5; color: #065f46; }
+    .status-invalid { background: #f3f4f6; color: #6b7280; }
+    .status-reentry { background: #fee2e2; color: #991b1b; }
+
+    /* アクションメニュー */
+    .action-menu {
+      position: relative;
+    }
+
+    .action-btn {
+      padding: 6px 10px;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #666;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .action-btn .material-icons {
+      font-size: 16px;
+    }
+
+    .action-dropdown {
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      min-width: 180px;
+      z-index: 50;
+      display: none;
+    }
+
+    .action-dropdown.show {
+      display: block;
+    }
+
+    .action-dropdown-item {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
+    }
+
+    .action-dropdown-item:hover {
+      background: #f5f5f5;
+    }
+
+    .action-dropdown-item .material-icons {
+      font-size: 18px;
+      color: #666;
+    }
+
+    .action-dropdown-divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 4px 0;
+    }
+
+    /* モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-option {
+      padding: 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-option:hover {
+      border-color: #667eea;
+    }
+
+    .modal-option.selected {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+
+    .modal-option-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-option-icon .material-icons {
+      color: #667eea;
+    }
+
+    .modal-option-content {
+      flex: 1;
+    }
+
+    .modal-option-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .modal-option-desc {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* ページネーション */
+    .pagination {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .pagination-info {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pagination-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #e0e0e0;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #666;
+      transition: all 0.3s;
+    }
+
+    .pagination-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .pagination-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: white;
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 1200px) {
+      .summary-row {
+        flex-wrap: wrap;
+      }
+
+      .summary-item {
+        flex: 1 1 calc(50% - 8px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .filter-row {
+        flex-direction: column;
+      }
+
+      .filter-field {
+        width: 100%;
+      }
+
+      .summary-item {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- サイドバー -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">CB管理システム</div>
+      <div class="sidebar-subtitle">本部管理画面</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" onclick="goToDashboard()">
+        <span class="material-icons">dashboard</span>
+        <span>ダッシュボード</span>
+      </a>
+      <a class="nav-item active">
+        <span class="material-icons">table_chart</span>
+        <span>データ管理</span>
+      </a>
+      <a class="nav-item" onclick="goToExpiredAlert()">
+        <span class="material-icons">warning</span>
+        <span>期限切れアラート</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">鈴</div>
+        <div class="user-details">
+          <div class="user-name">鈴木 管理者</div>
+          <div class="user-role">本部スタッフ</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- メインコンテンツ -->
+  <main class="main-content">
+    <!-- ページヘッダー -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">データ管理</h1>
+        <p class="page-subtitle">振込データの確認・出力・ステータス管理</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary">
+          <span class="material-icons">history</span>
+          操作履歴
+        </button>
+      </div>
+    </div>
+
+    <!-- サマリー -->
+    <div class="summary-row">
+      <div class="summary-item pending">
+        <span class="material-icons">pending_actions</span>
+        <div class="summary-item-content">
+          <div class="summary-item-value">45</div>
+          <div class="summary-item-label">未処理</div>
+        </div>
+      </div>
+      <div class="summary-item completed">
+        <span class="material-icons">check_circle</span>
+        <div class="summary-item-content">
+          <div class="summary-item-value">328</div>
+          <div class="summary-item-label">処理済</div>
+        </div>
+      </div>
+      <div class="summary-item reentry">
+        <span class="material-icons">replay</span>
+        <div class="summary-item-content">
+          <div class="summary-item-value">8</div>
+          <div class="summary-item-label">要再入力</div>
+        </div>
+      </div>
+      <div class="summary-item invalid">
+        <span class="material-icons">block</span>
+        <div class="summary-item-content">
+          <div class="summary-item-value">12</div>
+          <div class="summary-item-label">無効</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- フィルタ -->
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="filter-field">
+          <label class="filter-label">店舗</label>
+          <select class="filter-select" id="filterStore">
+            <option value="">すべての店舗</option>
+            <option value="store-001">新宿店</option>
+            <option value="store-002">渋谷店</option>
+            <option value="store-003">池袋店</option>
+            <option value="store-004">銀座店</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">ステータス</label>
+          <select class="filter-select" id="filterStatus">
+            <option value="">すべて</option>
+            <option value="pending">未処理</option>
+            <option value="completed">処理済</option>
+            <option value="reentry">要再入力</option>
+            <option value="invalid">無効</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">氏名</label>
+          <input type="text" class="filter-input" placeholder="氏名で検索">
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">電話番号</label>
+          <input type="text" class="filter-input" placeholder="電話番号で検索">
+        </div>
+        <div class="filter-field small">
+          <label class="filter-label">登録日（から）</label>
+          <input type="date" class="filter-input" id="filterCreatedFrom">
+        </div>
+        <div class="filter-field small">
+          <label class="filter-label">登録日（まで）</label>
+          <input type="date" class="filter-input" id="filterCreatedTo">
+        </div>
+        <div class="filter-field small">
+          <label class="filter-label">振込日（から）</label>
+          <input type="date" class="filter-input" id="filterTransferFrom">
+        </div>
+        <div class="filter-field small">
+          <label class="filter-label">振込日（まで）</label>
+          <input type="date" class="filter-input" id="filterTransferTo">
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary">
+            <span class="material-icons">search</span>
+            検索
+          </button>
+          <button class="btn btn-secondary">クリア</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 一括操作バー -->
+    <div class="bulk-actions" id="bulkActions">
+      <div class="bulk-info">
+        <span class="material-icons">check_box</span>
+        <span class="bulk-count"><strong id="selectedCount">0</strong> 件選択中</span>
+      </div>
+      <div class="bulk-buttons">
+        <button class="bulk-btn" onclick="showBulkTransferDateModal()">
+          <span class="material-icons">event</span>
+          振込日を設定
+        </button>
+        <button class="bulk-btn" onclick="showBulkStatusModal()">
+          <span class="material-icons">sync</span>
+          ステータス変更
+        </button>
+        <button class="bulk-btn" onclick="exportSelected('excel')">
+          <span class="material-icons">table_view</span>
+          Excel出力
+        </button>
+        <button class="bulk-btn" onclick="exportSelected('csv')">
+          <span class="material-icons">description</span>
+          CSV出力
+        </button>
+        <button class="bulk-btn" onclick="showBulkEmailModal()">
+          <span class="material-icons">email</span>
+          メール送信
+        </button>
+      </div>
+    </div>
+
+    <!-- テーブル -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">振込データ一覧</div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-success" onclick="exportAll('excel')">
+            <span class="material-icons">download</span>
+            全件Excel出力
+          </button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+              <th>店舗</th>
+              <th>登録日時</th>
+              <th>氏名</th>
+              <th>電話番号</th>
+              <th>銀行/支店</th>
+              <th>口座番号</th>
+              <th>口座名義</th>
+              <th>金額</th>
+              <th>振込日</th>
+              <th>ステータス</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody">
+            <!-- データは動的に生成 -->
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div class="pagination-info">
+          1-20 / 393件
+        </div>
+        <div class="pagination-buttons">
+          <button class="pagination-btn" disabled>
+            <span class="material-icons">chevron_left</span>
+          </button>
+          <button class="pagination-btn active">1</button>
+          <button class="pagination-btn">2</button>
+          <button class="pagination-btn">3</button>
+          <button class="pagination-btn">...</button>
+          <button class="pagination-btn">20</button>
+          <button class="pagination-btn">
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ステータス変更モーダル -->
+  <div class="modal-overlay" id="statusModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">ステータス変更</h3>
+        <button class="modal-close" onclick="closeModal('statusModal')">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">
+          <strong id="statusTargetName">山田 太郎</strong> 様のステータスを「処理済」に変更します。
+        </p>
+        <p class="modal-text">振込完了メールを送信しますか？</p>
+        <div class="modal-options">
+          <div class="modal-option selected" onclick="selectOption(this, 'send_now')">
+            <div class="modal-option-icon">
+              <span class="material-icons">send</span>
+            </div>
+            <div class="modal-option-content">
+              <div class="modal-option-title">今すぐ送信</div>
+              <div class="modal-option-desc">振込完了通知メールを即座に送信します</div>
+            </div>
+          </div>
+          <div class="modal-option" onclick="selectOption(this, 'send_later')">
+            <div class="modal-option-icon">
+              <span class="material-icons">schedule</span>
+            </div>
+            <div class="modal-option-content">
+              <div class="modal-option-title">後で送信</div>
+              <div class="modal-option-desc">メール送信保留リストに追加します</div>
+            </div>
+          </div>
+          <div class="modal-option" onclick="selectOption(this, 'no_send')">
+            <div class="modal-option-icon">
+              <span class="material-icons">block</span>
+            </div>
+            <div class="modal-option-content">
+              <div class="modal-option-title">送信しない</div>
+              <div class="modal-option-desc">メールを送信せずにステータスのみ変更</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('statusModal')">キャンセル</button>
+        <button class="btn btn-primary" onclick="confirmStatusChange()">変更を確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 振込日設定モーダル -->
+  <div class="modal-overlay" id="transferDateModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">振込日を設定</h3>
+        <button class="modal-close" onclick="closeModal('transferDateModal')">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">選択した <strong id="transferDateCount">5</strong> 件のデータに振込日を設定します。</p>
+        <div class="filter-field" style="margin-bottom: 0;">
+          <label class="filter-label">振込日</label>
+          <input type="date" class="filter-input" id="transferDateInput">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('transferDateModal')">キャンセル</button>
+        <button class="btn btn-primary" onclick="confirmTransferDate()">設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // モックデータ
+    const mockData = [
+      { id: 1, store: '新宿店', createdAt: '2025-01-19 14:32', name: '山田 太郎', phone: '090-1234-5678', bank: 'みずほ / 東京営業部', accountNumber: '1234567', accountName: 'ヤマダ タロウ', amount: 5000, transferDate: '2025-01-25', status: 'pending' },
+      { id: 2, store: '渋谷店', createdAt: '2025-01-19 13:15', name: '佐藤 花子', phone: '080-9876-5432', bank: '三菱UFJ / 渋谷', accountNumber: '7654321', accountName: 'サトウ ハナコ', amount: 3000, transferDate: '2025-01-25', status: 'completed' },
+      { id: 3, store: '池袋店', createdAt: '2025-01-19 11:45', name: '鈴木 一郎', phone: '070-1111-2222', bank: '三井住友 / 池袋', accountNumber: '1111111', accountName: 'スズキ イチロウ', amount: 10000, transferDate: '', status: 'pending' },
+      { id: 4, store: '銀座店', createdAt: '2025-01-18 16:20', name: '田中 美咲', phone: '090-3333-4444', bank: 'りそな / 銀座', accountNumber: '3333333', accountName: 'タナカ ミサキ', amount: 7500, transferDate: '2025-01-20', status: 'completed' },
+      { id: 5, store: '新宿店', createdAt: '2025-01-18 10:30', name: '高橋 健太', phone: '080-5555-6666', bank: 'みずほ / 新宿西口', accountNumber: '5555555', accountName: 'タカハシ ケンタ', amount: 2000, transferDate: '', status: 'reentry' },
+      { id: 6, store: '渋谷店', createdAt: '2025-01-17 15:45', name: '伊藤 さくら', phone: '070-7777-8888', bank: '楽天 / 本店', accountNumber: '7777777', accountName: 'イトウ サクラ', amount: 8000, transferDate: '2025-01-22', status: 'completed' },
+      { id: 7, store: '池袋店', createdAt: '2025-01-17 09:00', name: '渡辺 大輔', phone: '090-9999-0000', bank: 'PayPay / 本店', accountNumber: '9999999', accountName: 'ワタナベ ダイスケ', amount: 4500, transferDate: '', status: 'pending' },
+      { id: 8, store: '銀座店', createdAt: '2025-01-16 14:10', name: '中村 愛', phone: '080-1122-3344', bank: 'セブン / 本店', accountNumber: '1122334', accountName: 'ナカムラ アイ', amount: 6000, transferDate: '', status: 'invalid' },
+    ];
+
+    let selectedIds = new Set();
+    let currentDropdown = null;
+
+    // 初期化
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTable();
+    });
+
+    // テーブル描画
+    function renderTable() {
+      const tbody = document.getElementById('dataTableBody');
+      tbody.innerHTML = mockData.map(item => `
+        <tr>
+          <td><input type="checkbox" value="${item.id}" onchange="toggleSelect(${item.id})"></td>
+          <td>${item.store}</td>
+          <td>${item.createdAt}</td>
+          <td>${item.name}</td>
+          <td>${item.phone}</td>
+          <td>${item.bank}</td>
+          <td>${item.accountNumber}</td>
+          <td>${item.accountName}</td>
+          <td>¥${item.amount.toLocaleString()}</td>
+          <td>${item.transferDate || '-'}</td>
+          <td>${getStatusBadge(item.status)}</td>
+          <td>
+            <div class="action-menu">
+              <button class="action-btn" onclick="toggleDropdown(event, ${item.id})">
+                <span class="material-icons">more_vert</span>
+              </button>
+              <div class="action-dropdown" id="dropdown-${item.id}">
+                <div class="action-dropdown-item" onclick="showStatusModal('${item.name}')">
+                  <span class="material-icons">sync</span>
+                  ステータス変更
+                </div>
+                <div class="action-dropdown-item" onclick="setTransferDate(${item.id})">
+                  <span class="material-icons">event</span>
+                  振込日設定
+                </div>
+                <div class="action-dropdown-divider"></div>
+                <div class="action-dropdown-item" onclick="exportSingle(${item.id}, 'excel')">
+                  <span class="material-icons">table_view</span>
+                  Excel出力
+                </div>
+                <div class="action-dropdown-item" onclick="exportSingle(${item.id}, 'csv')">
+                  <span class="material-icons">description</span>
+                  CSV出力
+                </div>
+                <div class="action-dropdown-divider"></div>
+                <div class="action-dropdown-item" onclick="sendEmail(${item.id})">
+                  <span class="material-icons">email</span>
+                  メール送信
+                </div>
+                <div class="action-dropdown-item" onclick="sendReentryEmail(${item.id})">
+                  <span class="material-icons">replay</span>
+                  再入力依頼
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ステータスバッジ
+    function getStatusBadge(status) {
+      const badges = {
+        pending: '<span class="status-badge status-pending">未処理</span>',
+        completed: '<span class="status-badge status-completed">処理済</span>',
+        reentry: '<span class="status-badge status-reentry">要再入力</span>',
+        invalid: '<span class="status-badge status-invalid">無効</span>'
+      };
+      return badges[status] || status;
+    }
+
+    // ドロップダウン
+    function toggleDropdown(event, id) {
+      event.stopPropagation();
+
+      // 他のドロップダウンを閉じる
+      document.querySelectorAll('.action-dropdown').forEach(d => d.classList.remove('show'));
+
+      const dropdown = document.getElementById(`dropdown-${id}`);
+      dropdown.classList.toggle('show');
+      currentDropdown = dropdown;
+    }
+
+    // ドキュメントクリックでドロップダウンを閉じる
+    document.addEventListener('click', function() {
+      document.querySelectorAll('.action-dropdown').forEach(d => d.classList.remove('show'));
+    });
+
+    // 選択切り替え
+    function toggleSelect(id) {
+      if (selectedIds.has(id)) {
+        selectedIds.delete(id);
+      } else {
+        selectedIds.add(id);
+      }
+      updateBulkActions();
+    }
+
+    // 全選択切り替え
+    function toggleSelectAll() {
+      const selectAll = document.getElementById('selectAll');
+      const checkboxes = document.querySelectorAll('#dataTableBody input[type="checkbox"]');
+
+      if (selectAll.checked) {
+        mockData.forEach(item => selectedIds.add(item.id));
+        checkboxes.forEach(cb => cb.checked = true);
+      } else {
+        selectedIds.clear();
+        checkboxes.forEach(cb => cb.checked = false);
+      }
+      updateBulkActions();
+    }
+
+    // 一括操作バー更新
+    function updateBulkActions() {
+      const bulkActions = document.getElementById('bulkActions');
+      const selectedCount = document.getElementById('selectedCount');
+
+      if (selectedIds.size > 0) {
+        bulkActions.classList.add('show');
+        selectedCount.textContent = selectedIds.size;
+      } else {
+        bulkActions.classList.remove('show');
+      }
+    }
+
+    // モーダル表示
+    function showStatusModal(name) {
+      document.getElementById('statusTargetName').textContent = name;
+      document.getElementById('statusModal').classList.add('show');
+    }
+
+    function showBulkTransferDateModal() {
+      document.getElementById('transferDateCount').textContent = selectedIds.size;
+      document.getElementById('transferDateModal').classList.add('show');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    // オプション選択
+    function selectOption(element, value) {
+      document.querySelectorAll('.modal-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    // 確定処理
+    function confirmStatusChange() {
+      alert('ステータスを変更しました');
+      closeModal('statusModal');
+    }
+
+    function confirmTransferDate() {
+      const date = document.getElementById('transferDateInput').value;
+      if (!date) {
+        alert('振込日を選択してください');
+        return;
+      }
+      alert(`${selectedIds.size}件の振込日を ${date} に設定しました`);
+      closeModal('transferDateModal');
+    }
+
+    // エクスポート
+    function exportSelected(format) {
+      alert(`${selectedIds.size}件を${format.toUpperCase()}で出力します`);
+    }
+
+    function exportAll(format) {
+      alert(`全件を${format.toUpperCase()}で出力します`);
+    }
+
+    function exportSingle(id, format) {
+      alert(`ID:${id} を${format.toUpperCase()}で出力します`);
+    }
+
+    // メール送信
+    function sendEmail(id) {
+      alert(`ID:${id} にメールを送信します`);
+    }
+
+    function sendReentryEmail(id) {
+      alert(`ID:${id} に再入力依頼メールを送信します`);
+    }
+
+    function showBulkStatusModal() {
+      alert('一括ステータス変更モーダルを表示');
+    }
+
+    function showBulkEmailModal() {
+      alert('一括メール送信モーダルを表示');
+    }
+
+    function setTransferDate(id) {
+      alert(`ID:${id} の振込日を設定`);
+    }
+
+    // ナビゲーション
+    function goToDashboard() {
+      alert('ダッシュボードへ遷移します');
+    }
+
+    function goToExpiredAlert() {
+      alert('期限切れアラート画面へ遷移します');
+    }
+  </script>
+</body>
+</html>

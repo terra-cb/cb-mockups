@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>受付履歴 - キャッシュバック振込管理システム</title>
+
+  <!-- CDNライブラリ -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* リセットとベーススタイル */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Roboto', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    /* ヘッダー */
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .store-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+    }
+
+    .store-badge .material-icons {
+      font-size: 18px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .header-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .header-btn .material-icons {
+      font-size: 18px;
+    }
+
+    /* メインコンテンツ */
+    .main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* 検索カード */
+    .search-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 16px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #1e3c72;
+    }
+
+    .search-btn {
+      padding: 10px 24px;
+      background: #1e3c72;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+
+    .search-btn:hover {
+      background: #2a5298;
+    }
+
+    .clear-btn {
+      padding: 10px 16px;
+      background: white;
+      color: #666;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .clear-btn:hover {
+      border-color: #999;
+    }
+
+    /* 件数表示 */
+    .results-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .results-count {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .results-count strong {
+      color: #1e3c72;
+      font-size: 18px;
+    }
+
+    .results-period {
+      font-size: 12px;
+      color: #999;
+    }
+
+    /* テーブルカード */
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    /* テーブル */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      background: #f8f9fa;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      border-bottom: 2px solid #e0e0e0;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover {
+      background: #fafafa;
+    }
+
+    /* 状態バッジ */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-badge .material-icons {
+      font-size: 14px;
+    }
+
+    .status-pending {
+      background: #fff3e0;
+      color: #f57c00;
+    }
+
+    .status-completed {
+      background: #e8f5e9;
+      color: #388e3c;
+    }
+
+    /* アクションボタン */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      background: #1e3c72;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      background: #2a5298;
+      transform: translateY(-1px);
+    }
+
+    .action-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .action-btn .material-icons {
+      font-size: 16px;
+    }
+
+    /* 空の状態 */
+    .empty-state {
+      padding: 60px 24px;
+      text-align: center;
+      color: #999;
+    }
+
+    .empty-state .material-icons {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    /* モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-qr-wrapper {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    #modalQrcode {
+      width: 180px;
+      height: 180px;
+    }
+
+    #modalQrcode img {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .modal-customer-info {
+      margin-bottom: 16px;
+    }
+
+    .modal-customer-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .modal-customer-amount {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e3c72;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+
+    .modal-btn-primary {
+      background: #1e3c72;
+      color: white;
+      border: none;
+    }
+
+    .modal-btn-primary:hover {
+      background: #2a5298;
+    }
+
+    .modal-btn-secondary {
+      background: white;
+      color: #666;
+      border: 2px solid #e0e0e0;
+    }
+
+    .modal-btn-secondary:hover {
+      border-color: #999;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 768px) {
+      .header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .header-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .search-form {
+        flex-direction: column;
+      }
+
+      .search-field {
+        width: 100%;
+      }
+
+      .search-btn, .clear-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .data-table {
+        display: block;
+        overflow-x: auto;
+      }
+
+      .modal {
+        margin: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-btn span:not(.material-icons) {
+        display: none;
+      }
+
+      .header-btn {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">受付履歴</h1>
+      <div class="store-badge">
+        <span class="material-icons">store</span>
+        <span id="storeName">新宿店</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="goToReception()">
+        <span class="material-icons">arrow_back</span>
+        <span>受付画面</span>
+      </button>
+      <button class="header-btn" onclick="changeStore()">
+        <span class="material-icons">swap_horiz</span>
+        <span>店舗変更</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main">
+    <!-- 検索 -->
+    <div class="search-card">
+      <form class="search-form" onsubmit="searchHistory(event)">
+        <div class="search-field">
+          <label class="search-label">氏名</label>
+          <input type="text" class="search-input" id="searchName" placeholder="氏名で検索">
+        </div>
+        <div class="search-field">
+          <label class="search-label">電話番号</label>
+          <input type="tel" class="search-input" id="searchPhone" placeholder="電話番号で検索">
+        </div>
+        <button type="submit" class="search-btn">
+          <span class="material-icons">search</span>
+          検索
+        </button>
+        <button type="button" class="clear-btn" onclick="clearSearch()">
+          クリア
+        </button>
+      </form>
+    </div>
+
+    <!-- 件数表示 -->
+    <div class="results-info">
+      <div class="results-count">
+        <strong id="resultCount">8</strong> 件
+      </div>
+      <div class="results-period">
+        直近7日間のデータを表示
+      </div>
+    </div>
+
+    <!-- テーブル -->
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>登録日時</th>
+            <th>氏名</th>
+            <th>電話番号</th>
+            <th>金額</th>
+            <th>状態</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <!-- データは動的に生成 -->
+        </tbody>
+      </table>
+
+      <!-- 空の状態 -->
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <span class="material-icons">inbox</span>
+        <p>該当する受付データがありません</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- QR再発行モーダル -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">QRコード再発行</h3>
+        <button class="modal-close" onclick="closeModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-qr-wrapper">
+          <div id="modalQrcode"></div>
+        </div>
+        <div class="modal-customer-info">
+          <div class="modal-customer-name" id="modalCustomerName"></div>
+          <div class="modal-customer-amount" id="modalCustomerAmount"></div>
+        </div>
+        <p class="modal-note">
+          新しいQRコードを発行しました。<br>
+          古いQRコードは無効化されています。
+        </p>
+        <div class="modal-actions">
+          <button class="modal-btn modal-btn-secondary" onclick="closeModal()">
+            閉じる
+          </button>
+          <button class="modal-btn modal-btn-primary" onclick="goToReceptionWithQR()">
+            <span class="material-icons">arrow_forward</span>
+            受付画面で表示
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // モックデータ
+    const mockData = [
+      { id: 1, createdAt: '2025-01-19 14:32', name: '山田 太郎', phone: '09012345678', amount: 5000, status: 'pending', email: 'yamada@example.com' },
+      { id: 2, createdAt: '2025-01-19 13:15', name: '佐藤 花子', phone: '08098765432', amount: 3000, status: 'completed', email: 'sato@example.com' },
+      { id: 3, createdAt: '2025-01-19 11:45', name: '鈴木 一郎', phone: '07011112222', amount: 10000, status: 'pending', email: '' },
+      { id: 4, createdAt: '2025-01-18 16:20', name: '田中 美咲', phone: '09033334444', amount: 7500, status: 'completed', email: 'tanaka@example.com' },
+      { id: 5, createdAt: '2025-01-18 10:30', name: '高橋 健太', phone: '08055556666', amount: 2000, status: 'pending', email: 'takahashi@example.com' },
+      { id: 6, createdAt: '2025-01-17 15:45', name: '伊藤 さくら', phone: '07077778888', amount: 8000, status: 'completed', email: '' },
+      { id: 7, createdAt: '2025-01-17 09:00', name: '渡辺 大輔', phone: '09099990000', amount: 4500, status: 'pending', email: 'watanabe@example.com' },
+      { id: 8, createdAt: '2025-01-16 14:10', name: '中村 愛', phone: '08011223344', amount: 6000, status: 'completed', email: 'nakamura@example.com' },
+    ];
+
+    let currentData = [...mockData];
+    let modalQrInstance = null;
+
+    // 初期化
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTable(currentData);
+    });
+
+    // テーブル描画
+    function renderTable(data) {
+      const tbody = document.getElementById('historyTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const resultCount = document.getElementById('resultCount');
+
+      resultCount.textContent = data.length;
+
+      if (data.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      tbody.innerHTML = data.map(item => `
+        <tr>
+          <td>${item.createdAt}</td>
+          <td>${item.name}</td>
+          <td>${formatPhone(item.phone)}</td>
+          <td>${item.amount.toLocaleString()}円</td>
+          <td>
+            ${item.status === 'pending'
+              ? '<span class="status-badge status-pending"><span class="material-icons">schedule</span>未入力</span>'
+              : '<span class="status-badge status-completed"><span class="material-icons">check_circle</span>入力済</span>'
+            }
+          </td>
+          <td>
+            <button
+              class="action-btn"
+              onclick="reissueQR(${item.id})"
+              ${item.status === 'completed' ? 'disabled' : ''}
+            >
+              <span class="material-icons">qr_code_2</span>
+              QR再発行
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // 電話番号フォーマット
+    function formatPhone(phone) {
+      if (phone.length === 11) {
+        return phone.slice(0, 3) + '-' + phone.slice(3, 7) + '-' + phone.slice(7);
+      } else if (phone.length === 10) {
+        return phone.slice(0, 3) + '-' + phone.slice(3, 6) + '-' + phone.slice(6);
+      }
+      return phone;
+    }
+
+    // 検索
+    function searchHistory(e) {
+      e.preventDefault();
+
+      const searchName = document.getElementById('searchName').value.trim().toLowerCase();
+      const searchPhone = document.getElementById('searchPhone').value.trim();
+
+      currentData = mockData.filter(item => {
+        const nameMatch = !searchName || item.name.toLowerCase().includes(searchName);
+        const phoneMatch = !searchPhone || item.phone.includes(searchPhone);
+        return nameMatch && phoneMatch;
+      });
+
+      renderTable(currentData);
+    }
+
+    // 検索クリア
+    function clearSearch() {
+      document.getElementById('searchName').value = '';
+      document.getElementById('searchPhone').value = '';
+      currentData = [...mockData];
+      renderTable(currentData);
+    }
+
+    // QR再発行
+    function reissueQR(id) {
+      const item = mockData.find(d => d.id === id);
+      if (!item) return;
+
+      // 確認ダイアログ
+      if (!confirm(`${item.name} 様のQRコードを再発行しますか？\n\n※古いQRコードは無効化されます`)) {
+        return;
+      }
+
+      // モーダル表示
+      showQRModal(item);
+    }
+
+    // QRモーダル表示
+    function showQRModal(item) {
+      // 顧客情報設定
+      document.getElementById('modalCustomerName').textContent = item.name + ' 様';
+      document.getElementById('modalCustomerAmount').textContent = item.amount.toLocaleString() + '円';
+
+      // QRコード生成
+      const qrcodeEl = document.getElementById('modalQrcode');
+      qrcodeEl.innerHTML = '';
+
+      const token = crypto.randomUUID();
+      const url = `${window.location.origin}/form?token=${token}`;
+
+      modalQrInstance = new QRCode(qrcodeEl, {
+        text: url,
+        width: 180,
+        height: 180,
+        colorDark: '#1e3c72',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      // モーダル表示
+      document.getElementById('qrModal').classList.add('show');
+    }
+
+    // モーダル閉じる
+    function closeModal() {
+      document.getElementById('qrModal').classList.remove('show');
+      if (modalQrInstance) {
+        document.getElementById('modalQrcode').innerHTML = '';
+        modalQrInstance = null;
+      }
+    }
+
+    // 受付画面でQR表示
+    function goToReceptionWithQR() {
+      alert('受付画面でQRコードを表示します');
+      // window.location.href = '/store/reception?showQR=true';
+    }
+
+    // 受付画面へ
+    function goToReception() {
+      // window.location.href = '/store/reception';
+      alert('受付画面へ遷移します');
+    }
+
+    // 店舗変更
+    function changeStore() {
+      if (confirm('店舗選択画面に戻りますか？')) {
+        alert('店舗選択画面へ遷移します');
+        // window.location.href = '/store/select';
+      }
+    }
+  </script>
+</body>
+</html>

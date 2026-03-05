@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>店舗選択 - キャッシュバック振込管理システム</title>
+
+  <!-- Material UI CSS (CDN) -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    /* リセットとベーススタイル */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    /* ヘッダー */
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .header-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .header-icon .material-icons {
+      font-size: 32px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* メインコンテンツ */
+    .main {
+      padding: 32px 24px;
+    }
+
+    /* ユーザー情報カード */
+    .user-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .user-email {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .user-role {
+      display: inline-block;
+      padding: 4px 8px;
+      background: #e3f2fd;
+      color: #1976d2;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* フォームフィールド */
+    .form-field {
+      margin-bottom: 32px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 12px;
+    }
+
+    .form-label .material-icons {
+      font-size: 18px;
+      vertical-align: middle;
+      margin-right: 8px;
+      color: #1e3c72;
+    }
+
+    /* セレクトボックス */
+    .select-wrapper {
+      position: relative;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 16px 48px 16px 16px;
+      font-size: 16px;
+      font-family: inherit;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: white;
+      appearance: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: #1e3c72;
+      box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+    }
+
+    .form-select:hover {
+      border-color: #1e3c72;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+      pointer-events: none;
+    }
+
+    /* ヘルプテキスト */
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .help-text .material-icons {
+      font-size: 16px;
+      color: #ff9800;
+    }
+
+    /* ボタン */
+    .button {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(30, 60, 114, 0.4);
+    }
+
+    .button-primary:active {
+      transform: translateY(0);
+    }
+
+    .button-primary .material-icons {
+      font-size: 20px;
+    }
+
+    /* フッター */
+    .footer {
+      padding: 16px 24px;
+      background: #f8f9fa;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: #999;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+        align-items: flex-start;
+      }
+
+      .container {
+        border-radius: 0;
+        min-height: 100vh;
+      }
+
+      .header {
+        padding: 24px 16px;
+      }
+
+      .main {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ヘッダー -->
+    <div class="header">
+      <div class="header-icon">
+        <span class="material-icons">storefront</span>
+      </div>
+      <h1>キャッシュバック振込管理</h1>
+      <p>店舗スタッフ用システム</p>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <div class="main">
+      <!-- ユーザー情報 -->
+      <div class="user-card">
+        <div class="user-avatar">田</div>
+        <div class="user-info">
+          <div class="user-name">田中 花子</div>
+          <div class="user-email">tanaka@example.com</div>
+        </div>
+        <span class="user-role">店舗スタッフ</span>
+      </div>
+
+      <!-- 店舗選択 -->
+      <div class="form-field">
+        <label class="form-label">
+          <span class="material-icons">store</span>
+          勤務店舗を選択してください
+        </label>
+        <div class="select-wrapper">
+          <select class="form-select" id="storeSelect">
+            <option value="">-- 店舗を選択 --</option>
+            <option value="store-001" selected>新宿店</option>
+            <option value="store-002">渋谷店</option>
+            <option value="store-003">池袋店</option>
+            <option value="store-004">銀座店</option>
+            <option value="store-005">横浜店</option>
+            <option value="store-006">大宮店</option>
+            <option value="store-007">千葉店</option>
+            <option value="store-008">立川店</option>
+          </select>
+          <span class="material-icons select-arrow">expand_more</span>
+        </div>
+        <div class="help-text">
+          <span class="material-icons">info</span>
+          前回選択した店舗が自動的に選択されています
+        </div>
+      </div>
+
+      <!-- 受付開始ボタン -->
+      <button class="button button-primary" id="startButton" onclick="startReception()">
+        <span class="material-icons">play_arrow</span>
+        受付を開始する
+      </button>
+    </div>
+
+    <!-- フッター -->
+    <div class="footer">
+      <div class="footer-text">
+        キャッシュバック振込管理システム v1.0
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // モックデータ
+    const mockUser = {
+      name: '田中 花子',
+      email: 'tanaka@example.com',
+      role: 'store',
+      lastSelectedStore: 'store-001'
+    };
+
+    // 初期化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 前回選択した店舗をデフォルト設定
+      const savedStore = localStorage.getItem('lastSelectedStore') || mockUser.lastSelectedStore;
+      if (savedStore) {
+        document.getElementById('storeSelect').value = savedStore;
+      }
+    });
+
+    // 受付開始
+    function startReception() {
+      const storeId = document.getElementById('storeSelect').value;
+
+      if (!storeId) {
+        alert('店舗を選択してください');
+        return;
+      }
+
+      // 選択した店舗をlocalStorageに保存
+      localStorage.setItem('lastSelectedStore', storeId);
+
+      // 受付画面へ遷移（実際のURLに置き換え）
+      alert('受付画面へ遷移します\n選択店舗ID: ' + storeId);
+      // window.location.href = '/store/reception';
+    }
+  </script>
+</body>
+</html>

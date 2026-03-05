@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メールテンプレート管理 - キャッシュバック振込管理システム</title>
+
+  <!-- CDNライブラリ -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    /* リセットとベーススタイル */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Roboto', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    /* サイドバー */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 240px;
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-subtitle {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .nav-item .material-icons {
+      font-size: 20px;
+    }
+
+    .nav-item span {
+      font-size: 14px;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: #ef4444;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: #4a69bd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-details {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    /* メインコンテンツ */
+    .main-content {
+      margin-left: 240px;
+      padding: 24px;
+    }
+
+    /* ページヘッダー */
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-title .material-icons {
+      color: #3b82f6;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* メインレイアウト */
+    .template-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+    }
+
+    /* テンプレート一覧 */
+    .template-list-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .template-list-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .template-list {
+      list-style: none;
+    }
+
+    .template-list-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .template-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .template-list-item:hover {
+      background: #f8f9fa;
+    }
+
+    .template-list-item.active {
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .template-list-item-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .template-list-item-desc {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* エディタカード */
+    .editor-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .editor-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .editor-body {
+      padding: 24px;
+    }
+
+    /* フォーム */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 16px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      resize: vertical;
+      line-height: 1.8;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* 変数挿入 */
+    .variables-section {
+      margin-bottom: 16px;
+    }
+
+    .variables-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .variables-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .variable-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .variable-btn:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+    }
+
+    .variable-btn .material-icons {
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    /* ボタン */
+    .btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #666;
+      border: 1px solid #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f5f5;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #3b82f6;
+      border: 1px solid #3b82f6;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .btn .material-icons {
+      font-size: 18px;
+    }
+
+    /* プレビューセクション */
+    .preview-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .preview-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-title .material-icons {
+      color: #6b7280;
+      font-size: 18px;
+    }
+
+    .preview-box {
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .preview-subject {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .preview-body {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .preview-highlight {
+      background: #fef3c7;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    /* 変更通知 */
+    .unsaved-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-left: 12px;
+    }
+
+    /* モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* 成功メッセージ */
+    .success-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      animation: slideIn 0.3s ease;
+      z-index: 300;
+    }
+
+    .success-toast.hidden {
+      display: none;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 1024px) {
+      .template-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- サイドバー -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">CB管理システム</div>
+      <div class="sidebar-subtitle">本部管理画面</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" onclick="goTo('admin-dashboard.html')">
+        <span class="material-icons">dashboard</span>
+        <span>ダッシュボード</span>
+      </a>
+      <a class="nav-item" onclick="goTo('admin-data.html')">
+        <span class="material-icons">table_chart</span>
+        <span>データ管理</span>
+      </a>
+      <a class="nav-item" onclick="goTo('admin-expired.html')">
+        <span class="material-icons">warning</span>
+        <span>期限切れアラート</span>
+        <span class="nav-badge">8</span>
+      </a>
+      <a class="nav-item active">
+        <span class="material-icons">mail</span>
+        <span>メールテンプレート</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">鈴</div>
+        <div class="user-details">
+          <div class="user-name">鈴木 管理者</div>
+          <div class="user-role">本部スタッフ</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- メインコンテンツ -->
+  <main class="main-content">
+    <!-- ページヘッダー -->
+    <div class="page-header">
+      <h1 class="page-title">
+        <span class="material-icons">mail</span>
+        メールテンプレート管理
+      </h1>
+      <p class="page-subtitle">各種通知メールの件名と本文を編集できます</p>
+    </div>
+
+    <!-- メインレイアウト -->
+    <div class="template-layout">
+      <!-- テンプレート一覧 -->
+      <div class="template-list-card">
+        <div class="template-list-header">テンプレート一覧</div>
+        <ul class="template-list" id="templateList">
+          <li class="template-list-item active" data-id="completion" onclick="selectTemplate('completion')">
+            <div class="template-list-item-name">振込完了通知</div>
+            <div class="template-list-item-desc">処理済ステータス変更時</div>
+          </li>
+          <li class="template-list-item" data-id="reentry" onclick="selectTemplate('reentry')">
+            <div class="template-list-item-name">再入力依頼</div>
+            <div class="template-list-item-desc">振込エラー時</div>
+          </li>
+          <li class="template-list-item" data-id="reminder" onclick="selectTemplate('reminder')">
+            <div class="template-list-item-name">リマインダー</div>
+            <div class="template-list-item-desc">QR生成5日後、未入力者向け</div>
+          </li>
+          <li class="template-list-item" data-id="expired-customer" onclick="selectTemplate('expired-customer')">
+            <div class="template-list-item-name">期限切れ顧客通知</div>
+            <div class="template-list-item-desc">期限切れ時、顧客へ直接送信</div>
+          </li>
+          <li class="template-list-item" data-id="expired-store" onclick="selectTemplate('expired-store')">
+            <div class="template-list-item-name">期限切れ店舗通知</div>
+            <div class="template-list-item-desc">期限切れ時、店舗代表へ送信</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- エディタ -->
+      <div class="editor-card">
+        <div class="editor-header">
+          <div style="display: flex; align-items: center;">
+            <span class="editor-title" id="editorTitle">振込完了通知</span>
+            <span class="unsaved-badge" id="unsavedBadge" style="display: none;">未保存の変更</span>
+          </div>
+          <div class="editor-actions">
+            <button class="btn btn-secondary" onclick="showResetModal()">
+              <span class="material-icons">restart_alt</span>
+              初期値に戻す
+            </button>
+            <button class="btn btn-primary" onclick="saveTemplate()">
+              <span class="material-icons">save</span>
+              保存
+            </button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <!-- 件名 -->
+          <div class="form-group">
+            <label class="form-label">件名</label>
+            <input type="text" class="form-input" id="subjectInput" value="【キャッシュバック】振込完了のお知らせ" onchange="markUnsaved()">
+          </div>
+
+          <!-- 変数挿入ボタン -->
+          <div class="variables-section">
+            <div class="variables-label">クリックして本文に変数を挿入:</div>
+            <div class="variables-list">
+              <button class="variable-btn" onclick="insertVariable('{{顧客名}}')">
+                <span class="material-icons">person</span>
+                顧客名
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{金額}}')">
+                <span class="material-icons">payments</span>
+                金額
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{店舗名}}')">
+                <span class="material-icons">store</span>
+                店舗名
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{振込日}}')">
+                <span class="material-icons">event</span>
+                振込日
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{入力URL}}')">
+                <span class="material-icons">link</span>
+                入力URL
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{有効期限}}')">
+                <span class="material-icons">schedule</span>
+                有効期限
+              </button>
+              <button class="variable-btn" onclick="insertVariable('{{電話番号}}')">
+                <span class="material-icons">phone</span>
+                電話番号
+              </button>
+            </div>
+          </div>
+
+          <!-- 本文 -->
+          <div class="form-group">
+            <label class="form-label">本文</label>
+            <textarea class="form-textarea" id="bodyInput" onchange="markUnsaved()">{{顧客名}} 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+ご登録いただいた口座への振込が完了しましたのでお知らせいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 振込内容
+━━━━━━━━━━━━━━━━━━
+店舗名：{{店舗名}}
+金額：{{金額}}円
+振込日：{{振込日}}
+━━━━━━━━━━━━━━━━━━
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。</textarea>
+          </div>
+
+          <!-- プレビュー -->
+          <div class="preview-section">
+            <div class="preview-header">
+              <div class="preview-title">
+                <span class="material-icons">visibility</span>
+                プレビュー
+              </div>
+              <button class="btn btn-outline" onclick="updatePreview()">
+                <span class="material-icons">refresh</span>
+                更新
+              </button>
+            </div>
+            <div class="preview-box">
+              <div class="preview-subject" id="previewSubject">【キャッシュバック】振込完了のお知らせ</div>
+              <div class="preview-body" id="previewBody"><span class="preview-highlight">山田 太郎</span> 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+ご登録いただいた口座への振込が完了しましたのでお知らせいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 振込内容
+━━━━━━━━━━━━━━━━━━
+店舗名：<span class="preview-highlight">新宿店</span>
+金額：<span class="preview-highlight">5,000</span>円
+振込日：<span class="preview-highlight">2025年1月20日</span>
+━━━━━━━━━━━━━━━━━━
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 初期値に戻す確認モーダル -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">初期値に戻す</h3>
+        <button class="modal-close" onclick="closeModal('resetModal')">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">
+          このテンプレートを初期値に戻しますか？<br>
+          現在の編集内容は失われます。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('resetModal')">キャンセル</button>
+        <button class="btn btn-primary" onclick="resetTemplate()">
+          <span class="material-icons">restart_alt</span>
+          初期値に戻す
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成功トースト -->
+  <div class="success-toast hidden" id="successToast">
+    <span class="material-icons">check_circle</span>
+    <span id="toastMessage">テンプレートを保存しました</span>
+  </div>
+
+  <script>
+    // テンプレートデータ
+    const templates = {
+      'completion': {
+        name: '振込完了通知',
+        subject: '【キャッシュバック】振込完了のお知らせ',
+        body: `{{顧客名}} 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+ご登録いただいた口座への振込が完了しましたのでお知らせいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 振込内容
+━━━━━━━━━━━━━━━━━━
+店舗名：{{店舗名}}
+金額：{{金額}}円
+振込日：{{振込日}}
+━━━━━━━━━━━━━━━━━━
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。`
+      },
+      'reentry': {
+        name: '再入力依頼',
+        subject: '【キャッシュバック】口座情報の再入力をお願いいたします',
+        body: `{{顧客名}} 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+大変恐れ入りますが、ご登録いただいた口座情報に不備があったため、振込処理を完了できませんでした。
+
+お手数ですが、以下のURLより口座情報の再入力をお願いいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 再入力用URL
+━━━━━━━━━━━━━━━━━━
+{{入力URL}}
+
+有効期限：{{有効期限}}
+━━━━━━━━━━━━━━━━━━
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。`
+      },
+      'reminder': {
+        name: 'リマインダー',
+        subject: '【キャッシュバック】口座情報のご入力をお待ちしております',
+        body: `{{顧客名}} 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+{{店舗名}}でお受け取りいただいたQRコードから、まだ口座情報のご入力がお済みでないようです。
+
+お手数ですが、以下のURLより口座情報をご入力ください。
+
+━━━━━━━━━━━━━━━━━━
+■ 入力URL
+━━━━━━━━━━━━━━━━━━
+{{入力URL}}
+
+有効期限：{{有効期限}}
+━━━━━━━━━━━━━━━━━━
+
+期限を過ぎますとキャッシュバックをお受け取りいただけなくなりますのでご注意ください。
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。`
+      },
+      'expired-customer': {
+        name: '期限切れ顧客通知',
+        subject: '【キャッシュバック】口座情報入力のご案内',
+        body: `{{顧客名}} 様
+
+この度は、キャッシュバックキャンペーンにご参加いただき、誠にありがとうございます。
+
+{{店舗名}}でお手続きいただいたキャッシュバックについて、口座情報のご入力がお済みでないようです。
+
+お手数ですが、以下のURLより口座情報をご入力いただけますようお願いいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 入力URL
+━━━━━━━━━━━━━━━━━━
+{{入力URL}}
+
+金額：{{金額}}円
+有効期限：{{有効期限}}
+━━━━━━━━━━━━━━━━━━
+
+ご不明な点がございましたら、お問い合わせください。
+
+今後ともよろしくお願いいたします。`
+      },
+      'expired-store': {
+        name: '期限切れ店舗通知',
+        subject: '【CB管理】期限切れ未入力データのフォローアップ依頼',
+        body: `{{店舗名}} ご担当者様
+
+お疲れ様です。キャッシュバック振込管理システムからの自動通知です。
+
+以下の顧客様について、QRコード発行から7日以上経過しましたが、口座情報の入力が完了しておりません。
+
+お手数ですが、顧客様にお電話にてフォローアップをお願いいたします。
+
+━━━━━━━━━━━━━━━━━━
+■ 対象顧客情報
+━━━━━━━━━━━━━━━━━━
+顧客名：{{顧客名}}
+電話番号：{{電話番号}}
+金額：{{金額}}円
+登録日：{{登録日}}
+━━━━━━━━━━━━━━━━━━
+
+※ 登録から30日を過ぎるとデータは自動的に無効化されます。
+
+よろしくお願いいたします。`
+      }
+    };
+
+    // サンプルデータ（プレビュー用）
+    const sampleData = {
+      '{{顧客名}}': '山田 太郎',
+      '{{金額}}': '5,000',
+      '{{店舗名}}': '新宿店',
+      '{{振込日}}': '2025年1月20日',
+      '{{入力URL}}': 'https://example.com/form?token=abc123',
+      '{{有効期限}}': '2025年1月27日',
+      '{{電話番号}}': '090-1234-5678',
+      '{{登録日}}': '2025年1月10日'
+    };
+
+    let currentTemplate = 'completion';
+    let hasUnsavedChanges = false;
+
+    // テンプレート選択
+    function selectTemplate(id) {
+      if (hasUnsavedChanges) {
+        if (!confirm('未保存の変更があります。破棄しますか？')) {
+          return;
+        }
+      }
+
+      // アクティブ状態を更新
+      document.querySelectorAll('.template-list-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      document.querySelector(`[data-id="${id}"]`).classList.add('active');
+
+      // テンプレートをロード
+      currentTemplate = id;
+      const template = templates[id];
+      document.getElementById('editorTitle').textContent = template.name;
+      document.getElementById('subjectInput').value = template.subject;
+      document.getElementById('bodyInput').value = template.body;
+
+      // 未保存バッジを非表示
+      hasUnsavedChanges = false;
+      document.getElementById('unsavedBadge').style.display = 'none';
+
+      updatePreview();
+    }
+
+    // 変数挿入
+    function insertVariable(variable) {
+      const textarea = document.getElementById('bodyInput');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const text = textarea.value;
+      textarea.value = text.substring(0, start) + variable + text.substring(end);
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + variable.length;
+      markUnsaved();
+      updatePreview();
+    }
+
+    // 未保存マーク
+    function markUnsaved() {
+      hasUnsavedChanges = true;
+      document.getElementById('unsavedBadge').style.display = 'inline';
+    }
+
+    // プレビュー更新
+    function updatePreview() {
+      let subject = document.getElementById('subjectInput').value;
+      let body = document.getElementById('bodyInput').value;
+
+      // 変数をハイライト表示に置換
+      for (const [variable, value] of Object.entries(sampleData)) {
+        subject = subject.replace(new RegExp(variable.replace(/[{}]/g, '\\$&'), 'g'), value);
+        body = body.replace(new RegExp(variable.replace(/[{}]/g, '\\$&'), 'g'), `<span class="preview-highlight">${value}</span>`);
+      }
+
+      document.getElementById('previewSubject').textContent = subject;
+      document.getElementById('previewBody').innerHTML = body;
+    }
+
+    // 保存
+    function saveTemplate() {
+      // 実際にはAPIを呼び出して保存
+      templates[currentTemplate].subject = document.getElementById('subjectInput').value;
+      templates[currentTemplate].body = document.getElementById('bodyInput').value;
+
+      hasUnsavedChanges = false;
+      document.getElementById('unsavedBadge').style.display = 'none';
+
+      showToast('テンプレートを保存しました');
+    }
+
+    // 初期値に戻すモーダル表示
+    function showResetModal() {
+      document.getElementById('resetModal').classList.add('show');
+    }
+
+    // 初期値に戻す
+    function resetTemplate() {
+      // 実際にはAPIから初期値を取得
+      selectTemplate(currentTemplate);
+      closeModal('resetModal');
+      showToast('テンプレートを初期値に戻しました');
+    }
+
+    // モーダル閉じる
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    // トースト表示
+    function showToast(message) {
+      const toast = document.getElementById('successToast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('hidden');
+
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // ナビゲーション
+    function goTo(page) {
+      if (hasUnsavedChanges) {
+        if (!confirm('未保存の変更があります。破棄しますか？')) {
+          return;
+        }
+      }
+      window.location.href = page;
+    }
+
+    // 初期プレビュー更新
+    document.addEventListener('DOMContentLoaded', function() {
+      updatePreview();
+
+      // テキストエリアの入力時にプレビュー更新
+      document.getElementById('bodyInput').addEventListener('input', function() {
+        markUnsaved();
+        updatePreview();
+      });
+
+      document.getElementById('subjectInput').addEventListener('input', function() {
+        markUnsaved();
+        updatePreview();
+      });
+    });
+  </script>
+</body>
+</html>

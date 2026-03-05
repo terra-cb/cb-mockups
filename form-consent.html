@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フォームモック - 同意確認画面</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+    .header p { font-size: 14px; opacity: 0.9; }
+    .main { padding: 24px; }
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #e0e0e0;
+      z-index: 0;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    .step.active .step-circle { background: #667eea; border-color: #667eea; color: white; }
+    .step.completed .step-circle { background: #4caf50; border-color: #4caf50; color: white; }
+    .step-label { font-size: 12px; color: #666; text-align: center; }
+    .step.active .step-label { color: #667eea; font-weight: 500; }
+    .section { margin-bottom: 32px; }
+    .section-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title .material-icons { color: #667eea; }
+    .consent-section {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .consent-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 12px;
+    }
+    .consent-description {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.8;
+      margin: 0 0 12px 0;
+    }
+    .consent-link {
+      display: inline-block;
+      font-size: 14px;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .consent-link:hover { text-decoration: underline; }
+    .checkbox-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: #fff3e0;
+      border-radius: 8px;
+      border: 2px solid #ff9800;
+      margin-bottom: 24px;
+    }
+    .checkbox-field input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
+    .checkbox-label { font-size: 14px; color: #333; line-height: 1.6; }
+    .button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .button-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .button-primary:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+    @media (max-width: 600px) {
+      body { padding: 0; }
+      .container { border-radius: 0; min-height: 100vh; }
+      .header h1 { font-size: 18px; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>キャッシュバック口座情報入力<br><small style="font-size: 14px; font-weight: 400;">Cashback Bank Account Registration</small></h1>
+      <p>振込先の口座情報をご入力ください<br><small style="opacity: 0.8;">Please enter your bank account information</small></p>
+    </div>
+
+    <div class="main">
+      <!-- ステップインジケーター -->
+      <div class="steps">
+        <div class="step active">
+          <div class="step-circle">1</div>
+          <div class="step-label">同意確認<br><small style="font-size: 10px;">Agreement</small></div>
+        </div>
+        <div class="step">
+          <div class="step-circle">2</div>
+          <div class="step-label">情報入力<br><small style="font-size: 10px;">Input</small></div>
+        </div>
+        <div class="step">
+          <div class="step-circle">3</div>
+          <div class="step-label">確認・送信<br><small style="font-size: 10px;">Confirm</small></div>
+        </div>
+      </div>
+
+      <!-- 同意確認画面 -->
+      <div id="consentSection">
+        <div class="section">
+          <div class="section-title">
+            <span class="material-icons">gavel</span>
+            キャッシュバック申請に関する確認事項<br>
+            <small style="font-size: 12px; font-weight: 400; color: #666;">Agreement for Cashback Application</small>
+          </div>
+
+          <p style="color: #666; font-size: 14px; margin-bottom: 24px; line-height: 1.6;">
+            以下の内容をご確認のうえ、すべてにチェックを入れてください。<br>
+            <small style="color: #888;">Please read and check all boxes below to proceed.</small>
+          </p>
+
+          <!-- CB1: 申請意思の確認 -->
+          <div class="consent-section">
+            <div class="consent-title">1. 申請意思の確認 / Application Intent</div>
+            <p class="consent-description">
+              私は、当社のキャッシュバックキャンペーンに基づき、本フォームに入力した情報が正確であることを確認のうえ、自らの意思によりキャッシュバックの受取りを申請します。<br>
+              <small style="color: #666;">I confirm that the information entered in this form is accurate and I voluntarily apply to receive the cashback under the cashback campaign of the Company.</small>
+            </p>
+            <div class="checkbox-field" style="margin-top: 8px;">
+              <input type="checkbox" id="consentApplication">
+              <label for="consentApplication" class="checkbox-label">
+                上記に同意します<br>
+                <small style="color: #666;">I agree to the above</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- CB2: 支払条件への同意 -->
+          <div class="consent-section">
+            <div class="consent-title">2. 支払条件への同意 / Payment Terms</div>
+            <p class="consent-description">
+              本フォームに入力した銀行口座への振込によりキャッシュバックを受領することに同意します。振込先口座情報の誤りに起因する入金の遅延・不着について、当社は再振込の対応は行いますが、誤入金先からの回収義務は負わないことに同意します。<br>
+              <small style="color: #666;">I agree to receive the cashback via bank transfer to the account entered in this form. I understand that the Company will re-process the transfer in case of errors, but is not liable for recovering funds sent to an incorrect account.</small>
+            </p>
+            <div class="checkbox-field" style="margin-top: 8px;">
+              <input type="checkbox" id="consentPayment">
+              <label for="consentPayment" class="checkbox-label">
+                上記に同意します<br>
+                <small style="color: #666;">I agree to the above</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- CB3: 個人情報利用への同意 -->
+          <div class="consent-section">
+            <div class="consent-title">3. 個人情報利用への同意 / Privacy Consent</div>
+            <p class="consent-description">
+              入力した個人情報（氏名、電話番号、メールアドレス、銀行口座情報、住所）は、キャッシュバックの支払手続き、本人確認、およびお問い合わせ対応の目的に限り利用されることに同意します。<br>
+              <small style="color: #666;">I agree that the personal information entered (name, phone number, email address, bank account details, address) will be used solely for cashback payment processing, identity verification, and inquiry handling.</small>
+            </p>
+            <a href="#" class="consent-link">▶ プライバシーポリシー / Privacy Policy</a>
+            <div class="checkbox-field" style="margin-top: 8px;">
+              <input type="checkbox" id="consentPrivacy">
+              <label for="consentPrivacy" class="checkbox-label">
+                上記に同意します<br>
+                <small style="color: #666;">I agree to the above</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- 次へ進むボタン -->
+          <button class="button button-primary" id="consentNextButton" disabled>
+            <span class="material-icons">arrow_forward</span>
+            次へ進む / Proceed
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 同意チェックボックスのバリデーション
+    const checkboxes = ['consentApplication', 'consentPayment', 'consentPrivacy'];
+    checkboxes.forEach(id => {
+      document.getElementById(id).addEventListener('change', validateConsent);
+    });
+
+    function validateConsent() {
+      const allChecked = checkboxes.every(id => document.getElementById(id).checked);
+      document.getElementById('consentNextButton').disabled = !allChecked;
+    }
+
+    document.getElementById('consentNextButton').addEventListener('click', function() {
+      alert('次の画面（情報入力）へ進みます。\nform-input.html で確認できます。');
+    });
+  </script>
+</body>
+</html>
