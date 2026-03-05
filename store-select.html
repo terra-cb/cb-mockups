@@ -228,6 +228,13 @@
       transform: translateY(0);
     }
 
+    .button-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .button-primary .material-icons {
       font-size: 20px;
     }
@@ -317,7 +324,7 @@
       </div>
 
       <!-- 受付開始ボタン -->
-      <button class="button button-primary" id="startButton" onclick="startReception()">
+      <button class="button button-primary" id="startButton" onclick="startReception()" disabled>
         <span class="material-icons">play_arrow</span>
         受付を開始する
       </button>
@@ -346,12 +353,23 @@
       const savedStore = localStorage.getItem('lastSelectedStore') || mockUser.lastSelectedStore;
       if (savedStore) {
         document.getElementById('storeSelect').value = savedStore;
+        updateStartButton();
       }
+
+      // セレクト変更イベント
+      document.getElementById('storeSelect').addEventListener('change', updateStartButton);
     });
+
+    // ボタン有効/無効の更新
+    function updateStartButton() {
+      const storeId = document.getElementById('storeSelect').value;
+      document.getElementById('startButton').disabled = !storeId;
+    }
 
     // 受付開始
     function startReception() {
       const storeId = document.getElementById('storeSelect').value;
+      const storeName = document.getElementById('storeSelect').selectedOptions[0].text;
 
       if (!storeId) {
         alert('店舗を選択してください');
@@ -360,10 +378,11 @@
 
       // 選択した店舗をlocalStorageに保存
       localStorage.setItem('lastSelectedStore', storeId);
+      // sessionStorageにも店舗情報を保存（受付画面で使用）
+      sessionStorage.setItem('selectedStore', JSON.stringify({ id: storeId, name: storeName }));
 
-      // 受付画面へ遷移（実際のURLに置き換え）
-      alert('受付画面へ遷移します\n選択店舗ID: ' + storeId);
-      // window.location.href = '/store/reception';
+      // 受付画面へ遷移
+      alert('受付画面へ遷移します\n店舗: ' + storeName + ' (ID: ' + storeId + ')');
     }
   </script>
 </body>

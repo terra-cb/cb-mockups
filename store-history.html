@@ -4,805 +4,513 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>受付履歴 - キャッシュバック振込管理システム</title>
-
-  <!-- CDNライブラリ -->
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <style>
-    /* リセットとベーススタイル */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f5f5f5; }
 
-    body {
-      font-family: 'Noto Sans JP', 'Roboto', sans-serif;
-      background: #f5f5f5;
-      min-height: 100vh;
-    }
-
-    /* ヘッダー */
     .header {
-      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-      color: white;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between;
     }
+    .header h1 { font-size: 18px; font-weight: 500; }
+    .store-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-left: 12px; }
+    .header-left { display: flex; align-items: center; }
+    .header-actions { display: flex; gap: 8px; }
+    .header-actions a {
+      color: white; text-decoration: none; font-size: 13px; padding: 6px 12px;
+      border-radius: 8px; background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .header-actions a:hover { background: rgba(255,255,255,0.25); }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
+    .main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
 
-    .header-title {
-      font-size: 18px;
-      font-weight: 500;
+    /* 検索 */
+    .search-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .search-field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+    .search-field input { width: 100%; padding: 8px 12px; font-size: 13px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: inherit; }
+    .search-field input:focus { outline: none; border-color: #1e3c72; }
+    .search-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+    .search-buttons button {
+      padding: 8px 16px; font-size: 13px; border-radius: 8px; cursor: pointer;
+      border: none; font-family: inherit; display: flex; align-items: center; gap: 4px;
     }
+    .btn-search { background: #1e3c72; color: white; }
+    .btn-clear { background: #f5f5f5; color: #666; border: 1px solid #ddd; }
 
-    .store-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 8px 16px;
-      border-radius: 24px;
-      font-size: 14px;
-    }
-
-    .store-badge .material-icons {
-      font-size: 18px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .header-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 8px;
-      color: white;
-      font-size: 13px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .header-btn:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .header-btn .material-icons {
-      font-size: 18px;
-    }
-
-    /* メインコンテンツ */
-    .main {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-
-    /* 検索カード */
-    .search-card {
-      background: white;
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    .search-form {
-      display: flex;
-      gap: 16px;
-      align-items: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .search-field {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .search-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: #666;
-      margin-bottom: 6px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-family: inherit;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      transition: all 0.3s;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: #1e3c72;
-    }
-
-    .search-btn {
-      padding: 10px 24px;
-      background: #1e3c72;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.3s;
-    }
-
-    .search-btn:hover {
-      background: #2a5298;
-    }
-
-    .clear-btn {
-      padding: 10px 16px;
-      background: white;
-      color: #666;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .clear-btn:hover {
-      border-color: #999;
-    }
-
-    /* 件数表示 */
-    .results-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding: 0 4px;
-    }
-
-    .results-count {
-      font-size: 14px;
-      color: #666;
-    }
-
-    .results-count strong {
-      color: #1e3c72;
-      font-size: 18px;
-    }
-
-    .results-period {
-      font-size: 12px;
-      color: #999;
-    }
-
-    /* テーブルカード */
-    .table-card {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-    }
+    /* 結果情報 */
+    .results-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: #666; }
+    .results-count { font-weight: 500; color: #333; }
+    .filter-check { display: flex; align-items: center; gap: 6px; }
+    .filter-check input { width: 16px; height: 16px; }
 
     /* テーブル */
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
+    .table-wrapper { overflow-x: auto; position: relative; }
+    table { width: 100%; min-width: 1200px; border-collapse: collapse; font-size: 12px; }
+    th { background: #f8f9fa; padding: 10px 8px; text-align: left; font-weight: 500; color: #555; white-space: nowrap; border-bottom: 2px solid #e0e0e0; position: sticky; top: 0; }
+    td { padding: 10px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; white-space: nowrap; }
+    tr:hover { background: #fafafa; }
+
+    /* バッジ */
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+    .badge-pending { background: #fff3e0; color: #f57c00; }
+    .badge-completed { background: #e8f5e9; color: #388e3c; }
+    .badge-invalid { background: #ffebee; color: #c62828; }
+    .badge-transfer-wait { background: #fff8e1; color: #f9a825; }
+    .badge-transfer-result { background: #e3f2fd; color: #1565c0; }
+    .badge-transfer-done { background: #e8f5e9; color: #2e7d32; }
+    .badge-unapproved { background: #fff8e1; color: #f9a825; }
+    .badge-reissue { background: #e3f2fd; color: #1565c0; font-size: 10px; margin-left: 4px; }
+
+    /* ボタン */
+    .btn-icon {
+      background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px;
+      display: inline-flex; align-items: center; color: #666;
+    }
+    .btn-icon:hover { background: #f0f0f0; color: #333; }
+    .btn-edit { color: #1565c0; }
+    .btn-qr { color: #1e3c72; }
+
+    /* 承認 */
+    .approval-cell { display: flex; align-items: center; gap: 4px; }
+    .btn-approve {
+      background: #ff9800; color: white; border: none; padding: 4px 10px;
+      border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+    .btn-approve:hover { background: #f57c00; }
+    .approved-info { font-size: 10px; color: #388e3c; display: flex; align-items: center; gap: 2px; }
+
+    /* 振込保留 */
+    .btn-hold-on {
+      background: #ff9800; color: white; border: none; padding: 4px 10px;
+      border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+    .btn-hold-off {
+      background: none; border: 2px dashed #ccc; color: #999; padding: 3px 8px;
+      border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit;
     }
 
-    .data-table th {
-      background: #f8f9fa;
-      padding: 14px 16px;
-      text-align: left;
-      font-size: 12px;
-      font-weight: 600;
-      color: #555;
-      border-bottom: 2px solid #e0e0e0;
-      white-space: nowrap;
-    }
+    /* メモ */
+    .btn-memo { color: #1565c0; }
 
-    .data-table td {
-      padding: 14px 16px;
-      font-size: 14px;
-      color: #333;
-      border-bottom: 1px solid #f0f0f0;
-      vertical-align: middle;
+    /* フローティングスクロール矢印 */
+    .scroll-arrow {
+      position: fixed; z-index: 50; width: 36px; height: 36px;
+      background: rgba(59,130,246,0.85); color: white; border: none;
+      border-radius: 50%; cursor: pointer; display: none;
+      align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
+    .scroll-arrow:hover { background: rgba(59,130,246,1); }
+    .scroll-arrow-right { right: 16px; }
+    .scroll-arrow-left { left: 16px; }
 
-    .data-table tr:last-child td {
-      border-bottom: none;
+    /* 一括承認バー */
+    .bulk-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: white; padding: 12px 24px; border-top: 2px solid #1e3c72;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.1); z-index: 90;
+      align-items: center; justify-content: space-between;
     }
-
-    .data-table tr:hover {
-      background: #fafafa;
+    .bulk-bar.active { display: flex; }
+    .bulk-bar-info { font-size: 14px; font-weight: 500; }
+    .bulk-bar-actions { display: flex; gap: 8px; }
+    .bulk-bar-actions button {
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      border: none; font-family: inherit;
     }
-
-    /* 状態バッジ */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .status-badge .material-icons {
-      font-size: 14px;
-    }
-
-    .status-pending {
-      background: #fff3e0;
-      color: #f57c00;
-    }
-
-    .status-completed {
-      background: #e8f5e9;
-      color: #388e3c;
-    }
-
-    /* アクションボタン */
-    .action-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 12px;
-      background: #1e3c72;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .action-btn:hover {
-      background: #2a5298;
-      transform: translateY(-1px);
-    }
-
-    .action-btn:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .action-btn .material-icons {
-      font-size: 16px;
-    }
-
-    /* 空の状態 */
-    .empty-state {
-      padding: 60px 24px;
-      text-align: center;
-      color: #999;
-    }
-
-    .empty-state .material-icons {
-      font-size: 64px;
-      margin-bottom: 16px;
-      opacity: 0.5;
-    }
-
-    .empty-state p {
-      font-size: 14px;
-    }
+    .btn-bulk-approve { background: #1e3c72; color: white; }
+    .btn-bulk-clear { background: #f5f5f5; color: #666; }
 
     /* モーダル */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center;
     }
-
-    .modal-overlay.show {
-      display: flex;
+    .modal-overlay.active { display: flex; }
+    .modal-dialog { background: white; border-radius: 16px; padding: 24px; max-width: 500px; width: 90%; animation: modalIn 0.2s ease; }
+    @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 16px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+    .modal-field input, .modal-field textarea {
+      width: 100%; padding: 8px 12px; font-size: 13px; border: 2px solid #e0e0e0;
+      border-radius: 8px; font-family: inherit;
     }
-
-    .modal {
-      background: white;
-      border-radius: 16px;
-      max-width: 400px;
-      width: 100%;
-      overflow: hidden;
-      animation: modalIn 0.3s ease;
+    .modal-field textarea { min-height: 60px; resize: vertical; }
+    .modal-hint { font-size: 11px; color: #888; margin-top: 8px; }
+    .modal-buttons { display: flex; gap: 12px; margin-top: 16px; }
+    .modal-buttons button {
+      flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      border: none; font-family: inherit;
     }
+    .btn-modal-primary { background: #1e3c72; color: white; }
+    .btn-modal-secondary { background: #f5f5f5; color: #666; }
 
-    @keyframes modalIn {
-      from {
-        opacity: 0;
-        transform: scale(0.9);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+    /* メモポップアップ */
+    .memo-popup {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: white; border-radius: 12px; padding: 20px; z-index: 210;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2); max-width: 400px; width: 90%;
     }
+    .memo-popup.active { display: block; }
+    .memo-popup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .memo-popup-title { font-size: 14px; font-weight: 500; }
+    .memo-popup-content { font-size: 13px; color: #333; line-height: 1.6; background: #f8f9fa; padding: 12px; border-radius: 8px; }
+    .memo-popup-info { font-size: 11px; color: #888; margin-top: 8px; }
 
-    .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid #e0e0e0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* トースト */
+    .toast {
+      display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #333; color: white; padding: 12px 24px; border-radius: 8px;
+      font-size: 13px; z-index: 300;
     }
+    .toast.active { display: block; }
 
-    .modal-title {
-      font-size: 18px;
-      font-weight: 500;
-      color: #333;
+    @media (max-width: 900px) {
+      .search-grid { grid-template-columns: 1fr 1fr; }
+      .header-actions a .btn-text { display: none; }
     }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: #999;
-      cursor: pointer;
-      padding: 4px;
-      display: flex;
-    }
-
-    .modal-close:hover {
-      color: #333;
-    }
-
-    .modal-body {
-      padding: 24px;
-      text-align: center;
-    }
-
-    .modal-qr-wrapper {
-      background: #f8f9fa;
-      padding: 20px;
-      border-radius: 12px;
-      display: inline-block;
-      margin-bottom: 16px;
-    }
-
-    #modalQrcode {
-      width: 180px;
-      height: 180px;
-    }
-
-    #modalQrcode img {
-      width: 100% !important;
-      height: 100% !important;
-    }
-
-    .modal-customer-info {
-      margin-bottom: 16px;
-    }
-
-    .modal-customer-name {
-      font-size: 16px;
-      font-weight: 500;
-      color: #333;
-      margin-bottom: 4px;
-    }
-
-    .modal-customer-amount {
-      font-size: 20px;
-      font-weight: 700;
-      color: #1e3c72;
-    }
-
-    .modal-note {
-      font-size: 12px;
-      color: #999;
-      margin-bottom: 20px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 12px;
-    }
-
-    .modal-btn {
-      flex: 1;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.3s;
-    }
-
-    .modal-btn-primary {
-      background: #1e3c72;
-      color: white;
-      border: none;
-    }
-
-    .modal-btn-primary:hover {
-      background: #2a5298;
-    }
-
-    .modal-btn-secondary {
-      background: white;
-      color: #666;
-      border: 2px solid #e0e0e0;
-    }
-
-    .modal-btn-secondary:hover {
-      border-color: #999;
-    }
-
-    /* レスポンシブ */
-    @media (max-width: 768px) {
-      .header {
-        padding: 12px 16px;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-
-      .header-left {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .header-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-
-      .main {
-        padding: 16px;
-      }
-
-      .search-form {
-        flex-direction: column;
-      }
-
-      .search-field {
-        width: 100%;
-      }
-
-      .search-btn, .clear-btn {
-        width: 100%;
-        justify-content: center;
-      }
-
-      .data-table {
-        display: block;
-        overflow-x: auto;
-      }
-
-      .modal {
-        margin: 16px;
-      }
-    }
-
     @media (max-width: 480px) {
-      .header-btn span:not(.material-icons) {
-        display: none;
-      }
-
-      .header-btn {
-        padding: 8px;
-      }
+      .search-grid { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
     }
   </style>
 </head>
 <body>
-  <!-- ヘッダー -->
-  <header class="header">
+  <div class="header">
     <div class="header-left">
-      <h1 class="header-title">受付履歴</h1>
-      <div class="store-badge">
-        <span class="material-icons">store</span>
-        <span id="storeName">新宿店</span>
-      </div>
+      <h1>受付履歴</h1>
+      <span class="store-badge">新宿店</span>
     </div>
     <div class="header-actions">
-      <button class="header-btn" onclick="goToReception()">
-        <span class="material-icons">arrow_back</span>
-        <span>受付画面</span>
-      </button>
-      <button class="header-btn" onclick="changeStore()">
-        <span class="material-icons">swap_horiz</span>
-        <span>店舗変更</span>
-      </button>
+      <a href="store-reception.html"><span class="material-icons">add_circle</span><span class="btn-text">受付画面</span></a>
+      <a href="store-select.html"><span class="material-icons">swap_horiz</span><span class="btn-text">店舗変更</span></a>
     </div>
-  </header>
+  </div>
 
-  <!-- メインコンテンツ -->
-  <main class="main">
+  <div class="main">
     <!-- 検索 -->
-    <div class="search-card">
-      <form class="search-form" onsubmit="searchHistory(event)">
-        <div class="search-field">
-          <label class="search-label">氏名</label>
-          <input type="text" class="search-input" id="searchName" placeholder="氏名で検索">
-        </div>
-        <div class="search-field">
-          <label class="search-label">電話番号</label>
-          <input type="tel" class="search-input" id="searchPhone" placeholder="電話番号で検索">
-        </div>
-        <button type="submit" class="search-btn">
-          <span class="material-icons">search</span>
-          検索
-        </button>
-        <button type="button" class="clear-btn" onclick="clearSearch()">
-          クリア
-        </button>
-      </form>
+    <div class="card">
+      <div class="search-grid">
+        <div class="search-field"><label>氏名</label><input type="text" id="searchName" placeholder="顧客名で検索"></div>
+        <div class="search-field"><label>電話番号</label><input type="text" id="searchPhone" placeholder="電話番号で検索"></div>
+        <div class="search-field"><label>申込書番号</label><input type="text" id="searchAppNum" placeholder="申込書番号で検索"></div>
+        <div class="search-field"><label>売上伝票番号</label><input type="text" id="searchSlipNum" placeholder="伝票番号で検索"></div>
+        <div class="search-field"><label>振込予定日（開始）</label><input type="date" id="searchDateFrom"></div>
+        <div class="search-field"><label>振込予定日（終了）</label><input type="date" id="searchDateTo"></div>
+      </div>
+      <div class="search-buttons">
+        <button class="btn-clear" onclick="clearSearch()"><span class="material-icons" style="font-size:16px">clear</span>クリア</button>
+        <button class="btn-search" onclick="handleSearch()"><span class="material-icons" style="font-size:16px">search</span>検索</button>
+      </div>
     </div>
 
-    <!-- 件数表示 -->
+    <!-- 結果情報 -->
     <div class="results-info">
-      <div class="results-count">
-        <strong id="resultCount">8</strong> 件
-      </div>
-      <div class="results-period">
-        直近7日間のデータを表示
+      <div><span class="results-count" id="resultsCount">10</span> 件 / 直近30日間のデータを表示</div>
+      <div class="filter-check">
+        <input type="checkbox" id="unapprovedFilter" onchange="toggleFilter()">
+        <label for="unapprovedFilter">未承認のみ表示</label>
       </div>
     </div>
 
     <!-- テーブル -->
-    <div class="table-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>登録日時</th>
-            <th>氏名</th>
-            <th>電話番号</th>
-            <th>金額</th>
-            <th>状態</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="historyTableBody">
-          <!-- データは動的に生成 -->
-        </tbody>
-      </table>
-
-      <!-- 空の状態 -->
-      <div class="empty-state" id="emptyState" style="display: none;">
-        <span class="material-icons">inbox</span>
-        <p>該当する受付データがありません</p>
-      </div>
-    </div>
-  </main>
-
-  <!-- QR再発行モーダル -->
-  <div class="modal-overlay" id="qrModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">QRコード再発行</h3>
-        <button class="modal-close" onclick="closeModal()">
-          <span class="material-icons">close</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-qr-wrapper">
-          <div id="modalQrcode"></div>
-        </div>
-        <div class="modal-customer-info">
-          <div class="modal-customer-name" id="modalCustomerName"></div>
-          <div class="modal-customer-amount" id="modalCustomerAmount"></div>
-        </div>
-        <p class="modal-note">
-          新しいQRコードを発行しました。<br>
-          古いQRコードは無効化されています。
-        </p>
-        <div class="modal-actions">
-          <button class="modal-btn modal-btn-secondary" onclick="closeModal()">
-            閉じる
-          </button>
-          <button class="modal-btn modal-btn-primary" onclick="goToReceptionWithQR()">
-            <span class="material-icons">arrow_forward</span>
-            受付画面で表示
-          </button>
-        </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrapper" id="tableWrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>編集</th><th>受付ID</th><th>日時</th><th>申込書番号</th><th>伝票番号</th>
+              <th>氏名</th><th>電話番号</th><th>金額</th><th>状態</th><th>振込日</th>
+              <th>振込</th><th>承認</th><th>振込保留</th><th>メモ</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
       </div>
     </div>
   </div>
 
+  <!-- フローティングスクロール矢印 -->
+  <button class="scroll-arrow scroll-arrow-right" id="scrollRight" onclick="scrollTableRight()"><span class="material-icons">chevron_right</span></button>
+  <button class="scroll-arrow scroll-arrow-left" id="scrollLeft" onclick="scrollTableLeft()"><span class="material-icons">chevron_left</span></button>
+
+  <!-- 一括承認バー -->
+  <div class="bulk-bar" id="bulkBar">
+    <div class="bulk-bar-info"><span id="selectedCount">0</span> 件選択中</div>
+    <div class="bulk-bar-actions">
+      <button class="btn-bulk-clear" onclick="clearSelection()">選択解除</button>
+      <button class="btn-bulk-approve" onclick="bulkApprove()"><span class="material-icons" style="font-size:16px;vertical-align:middle">check</span> 一括承認</button>
+    </div>
+  </div>
+
+  <!-- フィールド編集モーダル -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-dialog">
+      <div class="modal-title">データ編集</div>
+      <div class="modal-field"><label>申込書番号</label><input type="text" id="editAppNum"></div>
+      <div class="modal-field"><label>売上伝票番号</label><input type="text" id="editSlipNum"></div>
+      <div class="modal-field"><label>電話番号</label><input type="text" id="editPhone"></div>
+      <div class="modal-field"><label>変更理由（必須）</label><textarea id="editReason" placeholder="変更の理由を入力してください"></textarea></div>
+      <div class="modal-hint">管理者の承認後に反映されます</div>
+      <div class="modal-buttons">
+        <button class="btn-modal-secondary" onclick="closeEditModal()">キャンセル</button>
+        <button class="btn-modal-primary" onclick="saveFieldChange()">変更を申請</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QRモーダル -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal-dialog" style="text-align:center">
+      <div class="modal-title">QRコード再発行</div>
+      <div id="qrModalCode" style="margin:16px auto"></div>
+      <div id="qrModalName" style="font-size:16px;font-weight:500;margin-bottom:4px"></div>
+      <div id="qrModalAmount" style="font-size:20px;font-weight:700;color:#1e3c72;margin-bottom:16px"></div>
+      <p style="font-size:12px;color:#888;margin-bottom:16px">お客様に提示してください</p>
+      <div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeQRModal()" style="flex:1">閉じる</button></div>
+    </div>
+  </div>
+
+  <!-- メモポップアップ -->
+  <div class="memo-popup" id="memoPopup">
+    <div class="memo-popup-header">
+      <div class="memo-popup-title">スタッフメモ</div>
+      <button class="btn-icon" onclick="closeMemoPopup()"><span class="material-icons">close</span></button>
+    </div>
+    <div class="memo-popup-content" id="memoContent"></div>
+    <div class="memo-popup-info" id="memoInfo"></div>
+  </div>
+
+  <!-- トースト -->
+  <div class="toast" id="toast"></div>
+
   <script>
     // モックデータ
-    const mockData = [
-      { id: 1, createdAt: '2025-01-19 14:32', name: '山田 太郎', phone: '09012345678', amount: 5000, status: 'pending', email: 'yamada@example.com' },
-      { id: 2, createdAt: '2025-01-19 13:15', name: '佐藤 花子', phone: '08098765432', amount: 3000, status: 'completed', email: 'sato@example.com' },
-      { id: 3, createdAt: '2025-01-19 11:45', name: '鈴木 一郎', phone: '07011112222', amount: 10000, status: 'pending', email: '' },
-      { id: 4, createdAt: '2025-01-18 16:20', name: '田中 美咲', phone: '09033334444', amount: 7500, status: 'completed', email: 'tanaka@example.com' },
-      { id: 5, createdAt: '2025-01-18 10:30', name: '高橋 健太', phone: '08055556666', amount: 2000, status: 'pending', email: 'takahashi@example.com' },
-      { id: 6, createdAt: '2025-01-17 15:45', name: '伊藤 さくら', phone: '07077778888', amount: 8000, status: 'completed', email: '' },
-      { id: 7, createdAt: '2025-01-17 09:00', name: '渡辺 大輔', phone: '09099990000', amount: 4500, status: 'pending', email: 'watanabe@example.com' },
-      { id: 8, createdAt: '2025-01-16 14:10', name: '中村 愛', phone: '08011223344', amount: 6000, status: 'completed', email: 'nakamura@example.com' },
+    var mockData = [
+      { id: 55, date: '03/05 09:30', appNum: 'ABC-101', slipNum: 'S-001', name: '山田 太郎', phone: '09012345678', amount: 50000, status: 'completed', transferDate: '2026/03/10', transferStatus: '振込待ち', approved: true, approvedBy: '田中', approvedAt: '03/05', hold: false, memo: '', reissued: false },
+      { id: 54, date: '03/05 09:15', appNum: 'ABC-102', slipNum: 'S-002', name: '鈴木 花子', phone: '08098765432', amount: 30000, status: 'completed', transferDate: '2026/03/10', transferStatus: '結果待ち', approved: true, approvedBy: '田中', approvedAt: '03/04', hold: false, memo: '法人名義で振込', reissued: false },
+      { id: 53, date: '03/04 16:45', appNum: 'ABC-103', slipNum: '', name: '佐藤 一郎', phone: '07011112222', amount: 25000, status: 'completed', transferDate: '', transferStatus: '', approved: false, hold: true, memo: '', reissued: false },
+      { id: 52, date: '03/04 14:20', appNum: '', slipNum: 'S-003', name: '高橋 美咲', phone: '09033334444', amount: 80000, status: 'completed', transferDate: '2026/03/08', transferStatus: '振込完了', approved: true, approvedBy: '田中', approvedAt: '03/04', hold: false, memo: '', reissued: false },
+      { id: 51, date: '03/03 11:00', appNum: 'ABC-104', slipNum: 'S-004', name: '伊藤 健太', phone: '08055556666', amount: 45000, status: 'pending', transferDate: '', transferStatus: '', approved: false, hold: false, memo: '確認中', reissued: false },
+      { id: 50, date: '03/03 10:30', appNum: '', slipNum: '', name: '渡辺 裕子', phone: '07077778888', amount: 60000, status: 'completed', transferDate: '2026/03/07', transferStatus: '振込待ち', approved: false, hold: false, memo: '', reissued: true },
+      { id: 49, date: '03/02 15:45', appNum: 'ABC-105', slipNum: 'S-005', name: '中村 大輔', phone: '09099990000', amount: 35000, status: 'invalid', transferDate: '', transferStatus: '無効', approved: false, hold: false, memo: '', reissued: false },
+      { id: 48, date: '03/02 09:00', appNum: '', slipNum: '', name: '小林 あゆみ', phone: '08011112222', amount: 20000, status: 'completed', transferDate: '2026/03/05', transferStatus: '振込完了', approved: true, approvedBy: '田中', approvedAt: '03/02', hold: false, memo: '急ぎ対応', reissued: false },
+      { id: 47, date: '03/01 13:30', appNum: 'ABC-106', slipNum: 'S-006', name: '加藤 誠', phone: '07033334444', amount: 55000, status: 'pending', transferDate: '', transferStatus: '', approved: false, hold: false, memo: '', reissued: false },
+      { id: 46, date: '03/01 10:00', appNum: '', slipNum: 'S-007', name: '松本 由美', phone: '09055556666', amount: 40000, status: 'completed', transferDate: '2026/03/06', transferStatus: '振込待ち', approved: true, approvedBy: '田中', approvedAt: '03/01', hold: false, memo: '', reissued: false }
     ];
 
-    let currentData = [...mockData];
-    let modalQrInstance = null;
+    var selectedIds = new Set();
 
-    // 初期化
-    document.addEventListener('DOMContentLoaded', function() {
-      renderTable(currentData);
-    });
-
-    // テーブル描画
     function renderTable(data) {
-      const tbody = document.getElementById('historyTableBody');
-      const emptyState = document.getElementById('emptyState');
-      const resultCount = document.getElementById('resultCount');
+      var tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      document.getElementById('resultsCount').textContent = data.length;
 
-      resultCount.textContent = data.length;
+      data.forEach(function(item) {
+        var statusBadge = item.status === 'completed' ? '<span class="badge badge-completed">入力済</span>'
+          : item.status === 'invalid' ? '<span class="badge badge-invalid">無効</span>'
+          : '<span class="badge badge-pending">未入力</span>';
 
-      if (data.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.style.display = 'block';
-        return;
-      }
+        var transferBadge = '';
+        if (item.transferStatus === '振込待ち') transferBadge = '<span class="badge badge-transfer-wait">振込待ち</span>';
+        else if (item.transferStatus === '結果待ち') transferBadge = '<span class="badge badge-transfer-result">結果待ち</span>';
+        else if (item.transferStatus === '振込完了') transferBadge = '<span class="badge badge-transfer-done">振込完了</span>';
+        else if (item.transferStatus === '無効') transferBadge = '<span class="badge badge-invalid">無効</span>';
+        else transferBadge = '-';
 
-      emptyState.style.display = 'none';
+        var approvalHtml = '';
+        if (item.approved) {
+          approvalHtml = '<div class="approved-info"><span class="material-icons" style="font-size:14px">verified</span>' + item.approvedBy + '<br>' + item.approvedAt + '</div>';
+        } else if (item.status !== 'invalid') {
+          approvalHtml = '<div class="approval-cell"><input type="checkbox" onchange="toggleApproveSelect(this,' + item.id + ')" style="width:16px;height:16px">'
+            + '<button class="btn-approve" onclick="approveItem(' + item.id + ')">承認</button></div>';
+        } else {
+          approvalHtml = '-';
+        }
 
-      tbody.innerHTML = data.map(item => `
-        <tr>
-          <td>${item.createdAt}</td>
-          <td>${item.name}</td>
-          <td>${formatPhone(item.phone)}</td>
-          <td>${item.amount.toLocaleString()}円</td>
-          <td>
-            ${item.status === 'pending'
-              ? '<span class="status-badge status-pending"><span class="material-icons">schedule</span>未入力</span>'
-              : '<span class="status-badge status-completed"><span class="material-icons">check_circle</span>入力済</span>'
-            }
-          </td>
-          <td>
-            <button
-              class="action-btn"
-              onclick="reissueQR(${item.id})"
-              ${item.status === 'completed' ? 'disabled' : ''}
-            >
-              <span class="material-icons">qr_code_2</span>
-              QR再発行
-            </button>
-          </td>
-        </tr>
-      `).join('');
+        var holdHtml = '';
+        if (item.status === 'invalid') {
+          holdHtml = '-';
+        } else if (item.hold) {
+          holdHtml = '<button class="btn-hold-on" onclick="toggleHold(' + item.id + ')">保留中</button>';
+        } else {
+          holdHtml = '<button class="btn-hold-off" onclick="toggleHold(' + item.id + ')">保留する</button>';
+        }
+
+        var memoHtml = item.memo
+          ? '<button class="btn-icon btn-memo" onclick="showMemo(\'' + item.memo.replace(/'/g, "\\'") + '\',\'' + item.name + '\',' + item.amount + ')"><span class="material-icons">sticky_note_2</span></button>'
+          : '';
+
+        var nameHtml = item.name + (item.reissued ? '<span class="badge badge-reissue">再入力</span>' : '');
+
+        var editBtn = item.status !== 'invalid'
+          ? '<button class="btn-icon btn-edit" onclick="openEditModal(' + item.id + ',\'' + (item.appNum||'') + '\',\'' + (item.slipNum||'') + '\',\'' + item.phone + '\')"><span class="material-icons">edit</span></button>'
+          : '';
+
+        var qrBtn = item.status === 'pending'
+          ? '<button class="btn-icon btn-qr" onclick="reissueQR(' + item.id + ',\'' + item.name + '\',' + item.amount + ')"><span class="material-icons">qr_code_2</span></button>'
+          : '';
+
+        tbody.innerHTML += '<tr>'
+          + '<td>' + editBtn + '</td>'
+          + '<td>' + item.id + '</td>'
+          + '<td>' + item.date + '</td>'
+          + '<td>' + (item.appNum || '-') + '</td>'
+          + '<td>' + (item.slipNum || '-') + '</td>'
+          + '<td>' + nameHtml + '</td>'
+          + '<td>' + formatPhone(item.phone) + '</td>'
+          + '<td>' + item.amount.toLocaleString() + ' 円</td>'
+          + '<td>' + statusBadge + '</td>'
+          + '<td>' + (item.transferDate || '-') + '</td>'
+          + '<td>' + transferBadge + '</td>'
+          + '<td>' + approvalHtml + '</td>'
+          + '<td>' + holdHtml + '</td>'
+          + '<td>' + memoHtml + '</td>'
+          + '<td>' + qrBtn + '</td>'
+          + '</tr>';
+      });
+      updateScrollArrows();
     }
 
-    // 電話番号フォーマット
-    function formatPhone(phone) {
-      if (phone.length === 11) {
-        return phone.slice(0, 3) + '-' + phone.slice(3, 7) + '-' + phone.slice(7);
-      } else if (phone.length === 10) {
-        return phone.slice(0, 3) + '-' + phone.slice(3, 6) + '-' + phone.slice(6);
-      }
-      return phone;
+    function formatPhone(p) {
+      if (!p) return '-';
+      if (p.length === 11) return p.slice(0,3) + '-' + p.slice(3,7) + '-' + p.slice(7);
+      if (p.length === 10) return p.slice(0,3) + '-' + p.slice(3,6) + '-' + p.slice(6);
+      return p;
     }
 
     // 検索
-    function searchHistory(e) {
-      e.preventDefault();
-
-      const searchName = document.getElementById('searchName').value.trim().toLowerCase();
-      const searchPhone = document.getElementById('searchPhone').value.trim();
-
-      currentData = mockData.filter(item => {
-        const nameMatch = !searchName || item.name.toLowerCase().includes(searchName);
-        const phoneMatch = !searchPhone || item.phone.includes(searchPhone);
-        return nameMatch && phoneMatch;
+    function handleSearch() {
+      var name = document.getElementById('searchName').value.toLowerCase();
+      var phone = document.getElementById('searchPhone').value;
+      var appNum = document.getElementById('searchAppNum').value.toLowerCase();
+      var slipNum = document.getElementById('searchSlipNum').value.toLowerCase();
+      var filtered = mockData.filter(function(item) {
+        if (name && item.name.toLowerCase().indexOf(name) < 0) return false;
+        if (phone && item.phone.indexOf(phone) < 0) return false;
+        if (appNum && (!item.appNum || item.appNum.toLowerCase().indexOf(appNum) < 0)) return false;
+        if (slipNum && (!item.slipNum || item.slipNum.toLowerCase().indexOf(slipNum) < 0)) return false;
+        return true;
       });
-
-      renderTable(currentData);
+      renderTable(filtered);
+    }
+    function clearSearch() {
+      ['searchName','searchPhone','searchAppNum','searchSlipNum','searchDateFrom','searchDateTo'].forEach(function(id) { document.getElementById(id).value = ''; });
+      document.getElementById('unapprovedFilter').checked = false;
+      renderTable(mockData);
+    }
+    function toggleFilter() {
+      var checked = document.getElementById('unapprovedFilter').checked;
+      if (checked) {
+        renderTable(mockData.filter(function(i) { return !i.approved && i.status !== 'invalid'; }));
+      } else {
+        renderTable(mockData);
+      }
     }
 
-    // 検索クリア
-    function clearSearch() {
-      document.getElementById('searchName').value = '';
-      document.getElementById('searchPhone').value = '';
-      currentData = [...mockData];
-      renderTable(currentData);
+    // スクロール矢印
+    function updateScrollArrows() {
+      var w = document.getElementById('tableWrapper');
+      var r = document.getElementById('scrollRight');
+      var l = document.getElementById('scrollLeft');
+      if (w.scrollWidth > w.clientWidth) {
+        var rect = w.getBoundingClientRect();
+        var midY = rect.top + rect.height / 2;
+        r.style.top = midY + 'px'; l.style.top = midY + 'px';
+        r.style.display = w.scrollLeft < w.scrollWidth - w.clientWidth - 5 ? 'flex' : 'none';
+        l.style.display = w.scrollLeft > 5 ? 'flex' : 'none';
+      } else { r.style.display = 'none'; l.style.display = 'none'; }
+    }
+    function scrollTableRight() { var w = document.getElementById('tableWrapper'); w.scrollBy({ left: 200, behavior: 'smooth' }); setTimeout(updateScrollArrows, 300); }
+    function scrollTableLeft() { var w = document.getElementById('tableWrapper'); w.scrollBy({ left: -200, behavior: 'smooth' }); setTimeout(updateScrollArrows, 300); }
+
+    // 承認
+    function approveItem(id) {
+      if (confirm('受付ID ' + id + ' を承認しますか？')) {
+        var item = mockData.find(function(i) { return i.id === id; });
+        if (item) { item.approved = true; item.approvedBy = '田中'; item.approvedAt = '03/05'; }
+        renderTable(mockData);
+        showToast('承認しました');
+      }
+    }
+    function toggleApproveSelect(cb, id) {
+      if (cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+      updateBulkBar();
+    }
+    function updateBulkBar() {
+      var bar = document.getElementById('bulkBar');
+      if (selectedIds.size > 0) { bar.classList.add('active'); document.getElementById('selectedCount').textContent = selectedIds.size; }
+      else { bar.classList.remove('active'); }
+    }
+    function clearSelection() { selectedIds.clear(); updateBulkBar(); renderTable(mockData); }
+    function bulkApprove() {
+      if (confirm(selectedIds.size + '件を一括承認しますか？')) {
+        selectedIds.forEach(function(id) { var item = mockData.find(function(i) { return i.id === id; }); if (item) { item.approved = true; item.approvedBy = '田中'; item.approvedAt = '03/05'; } });
+        selectedIds.clear(); updateBulkBar(); renderTable(mockData); showToast('一括承認しました');
+      }
+    }
+
+    // 保留トグル
+    function toggleHold(id) {
+      var item = mockData.find(function(i) { return i.id === id; });
+      if (!item) return;
+      var msg = item.hold ? '振込保留を解除しますか？' : 'この受付データを振込保留にしますか？\n保留中は振込処理が行われません。';
+      if (confirm(msg)) { item.hold = !item.hold; renderTable(mockData); showToast(item.hold ? '振込保留に設定しました' : '振込保留を解除しました'); }
+    }
+
+    // フィールド編集
+    function openEditModal(id, appNum, slipNum, phone) {
+      document.getElementById('editAppNum').value = appNum;
+      document.getElementById('editSlipNum').value = slipNum;
+      document.getElementById('editPhone').value = phone;
+      document.getElementById('editReason').value = '';
+      document.getElementById('editModal').classList.add('active');
+    }
+    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
+    function saveFieldChange() {
+      if (!document.getElementById('editReason').value.trim()) { alert('変更理由を入力してください'); return; }
+      closeEditModal(); showToast('変更申請を送信しました');
     }
 
     // QR再発行
-    function reissueQR(id) {
-      const item = mockData.find(d => d.id === id);
-      if (!item) return;
-
-      // 確認ダイアログ
-      if (!confirm(`${item.name} 様のQRコードを再発行しますか？\n\n※古いQRコードは無効化されます`)) {
-        return;
-      }
-
-      // モーダル表示
-      showQRModal(item);
-    }
-
-    // QRモーダル表示
-    function showQRModal(item) {
-      // 顧客情報設定
-      document.getElementById('modalCustomerName').textContent = item.name + ' 様';
-      document.getElementById('modalCustomerAmount').textContent = item.amount.toLocaleString() + '円';
-
-      // QRコード生成
-      const qrcodeEl = document.getElementById('modalQrcode');
-      qrcodeEl.innerHTML = '';
-
-      const token = crypto.randomUUID();
-      const url = `${window.location.origin}/form?token=${token}`;
-
-      modalQrInstance = new QRCode(qrcodeEl, {
-        text: url,
-        width: 180,
-        height: 180,
-        colorDark: '#1e3c72',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
-      // モーダル表示
-      document.getElementById('qrModal').classList.add('show');
-    }
-
-    // モーダル閉じる
-    function closeModal() {
-      document.getElementById('qrModal').classList.remove('show');
-      if (modalQrInstance) {
-        document.getElementById('modalQrcode').innerHTML = '';
-        modalQrInstance = null;
+    function reissueQR(id, name, amount) {
+      if (confirm('受付ID ' + id + ' のQRコードを再発行しますか？\n既存のQRコードは無効になります。')) {
+        document.getElementById('qrModalCode').innerHTML = '';
+        document.getElementById('qrModalName').textContent = name + ' 様';
+        document.getElementById('qrModalAmount').textContent = amount.toLocaleString() + ' 円';
+        new QRCode(document.getElementById('qrModalCode'), { text: 'https://example.com/form?token=reissue-' + id, width: 180, height: 180 });
+        document.getElementById('qrModal').classList.add('active');
       }
     }
+    function closeQRModal() { document.getElementById('qrModal').classList.remove('active'); }
 
-    // 受付画面でQR表示
-    function goToReceptionWithQR() {
-      alert('受付画面でQRコードを表示します');
-      // window.location.href = '/store/reception?showQR=true';
+    // メモ
+    function showMemo(text, name, amount) {
+      document.getElementById('memoContent').textContent = text;
+      document.getElementById('memoInfo').textContent = name + ' / ' + amount.toLocaleString() + '円';
+      document.getElementById('memoPopup').classList.add('active');
+    }
+    function closeMemoPopup() { document.getElementById('memoPopup').classList.remove('active'); }
+
+    // トースト
+    function showToast(msg) {
+      var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('active');
+      setTimeout(function() { t.classList.remove('active'); }, 3000);
     }
 
-    // 受付画面へ
-    function goToReception() {
-      // window.location.href = '/store/reception';
-      alert('受付画面へ遷移します');
-    }
-
-    // 店舗変更
-    function changeStore() {
-      if (confirm('店舗選択画面に戻りますか？')) {
-        alert('店舗選択画面へ遷移します');
-        // window.location.href = '/store/select';
-      }
-    }
+    // 初期化
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTable(mockData);
+      document.getElementById('tableWrapper').addEventListener('scroll', updateScrollArrows);
+      window.addEventListener('resize', updateScrollArrows);
+    });
   </script>
 </body>
 </html>

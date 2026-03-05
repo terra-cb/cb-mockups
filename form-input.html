@@ -3,555 +3,291 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>フォームモック - 情報入力画面</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <title>情報入力 - キャッシュバック口座情報入力</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Roboto', 'Noto Sans JP', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      padding: 16px;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-      overflow: hidden;
-    }
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f5f5f5; min-height: 100vh; }
+
     .header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 24px;
-      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; padding: 32px 24px; text-align: center;
     }
-    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
-    .header p { font-size: 14px; opacity: 0.9; }
-    .main { padding: 24px; }
-    .steps {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 32px;
-      position: relative;
-    }
-    .steps::before {
-      content: '';
-      position: absolute;
-      top: 16px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: #e0e0e0;
-      z-index: 0;
-    }
-    .step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 1;
-      flex: 1;
-    }
+    .header h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .header .en { font-size: 12px; opacity: 0.8; }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 24px; }
+
+    .steps { display: flex; justify-content: center; align-items: center; gap: 0; margin: 24px 0; }
+    .step { display: flex; flex-direction: column; align-items: center; }
     .step-circle {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: white;
-      border: 2px solid #e0e0e0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 500;
-      color: #999;
-      margin-bottom: 8px;
+      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; margin-bottom: 6px;
     }
-    .step.active .step-circle { background: #667eea; border-color: #667eea; color: white; }
-    .step.completed .step-circle { background: #4caf50; border-color: #4caf50; color: white; }
-    .step-label { font-size: 12px; color: #666; text-align: center; }
-    .step.active .step-label { color: #667eea; font-weight: 500; }
-    .section { margin-bottom: 32px; }
-    .section-title {
-      font-size: 16px;
-      font-weight: 500;
-      color: #333;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .step.done .step-circle { background: #10b981; color: white; }
+    .step.active .step-circle { background: #667eea; color: white; }
+    .step.inactive .step-circle { background: #e0e0e0; color: #999; }
+    .step-label { font-size: 11px; color: #666; text-align: center; }
+    .step-label .en { font-size: 9px; color: #999; display: block; }
+    .step-line { width: 60px; height: 2px; background: #e0e0e0; margin: 0 8px; margin-bottom: 24px; }
+    .step-line.done { background: #10b981; }
+
+    .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .card-title .material-icons { font-size: 18px; color: #667eea; }
+
+    /* 顧客情報カード */
+    .info-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; }
+    .info-label { color: #888; }
+    .info-label-en { font-size: 10px; color: #bbb; }
+    .info-value { font-weight: 500; }
+
+    /* フォーム */
+    .form-field { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px; }
+    .form-label .en { font-size: 10px; color: #999; font-weight: 400; margin-left: 4px; }
+    .form-label .required { color: #ef4444; font-size: 11px; margin-left: 4px; }
+    .form-input, .form-select {
+      width: 100%; padding: 12px 16px; font-size: 14px; font-family: inherit;
+      border: 2px solid #e0e0e0; border-radius: 8px; transition: border-color 0.3s;
     }
-    .section-title .material-icons { color: #667eea; }
-    .info-card {
-      background: #f5f5f5;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 24px;
-    }
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid #e0e0e0;
-    }
-    .info-row:last-child { border-bottom: none; }
-    .info-label { color: #666; font-size: 14px; }
-    .info-value { color: #333; font-weight: 500; font-size: 14px; }
-    .form-field { margin-bottom: 24px; }
-    .form-label {
-      display: block;
-      font-size: 14px;
-      font-weight: 500;
-      color: #333;
-      margin-bottom: 8px;
-    }
-    .form-label .required { color: #f44336; margin-left: 4px; }
-    .form-label .optional { color: #999; font-size: 12px; font-weight: 400; margin-left: 4px; }
-    .form-input {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 16px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      transition: all 0.3s;
-      font-family: inherit;
-    }
-    .form-input:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-    .form-input.error { border-color: #f44336; }
+    .form-input:focus, .form-select:focus { outline: none; border-color: #667eea; box-shadow: inset 0 0 0 1px #667eea; }
     .form-input:disabled { background: #f5f5f5; color: #999; }
-    .search-select { position: relative; }
-    .search-input {
-      width: 100%;
-      padding: 12px 16px;
-      padding-right: 40px;
-      font-size: 16px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      transition: all 0.3s;
+    .help-text { font-size: 11px; color: #888; margin-top: 4px; }
+    .help-text-en { font-size: 10px; color: #bbb; }
+    .error-text { font-size: 11px; color: #ef4444; margin-top: 4px; display: none; }
+
+    /* ゆうちょ銀行アラート */
+    .yucho-alert {
+      display: none; background: #fff3e0; border: 1px solid #ffcc80; border-radius: 8px;
+      padding: 12px; margin-bottom: 16px; font-size: 12px; color: #e65100;
     }
-    .search-input:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    .yucho-alert a { color: #e65100; font-weight: 500; }
+
+    /* 検索ドロップダウン */
+    .search-wrapper { position: relative; }
+    .search-results {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      background: white; border: 2px solid #667eea; border-top: none;
+      border-radius: 0 0 8px 8px; max-height: 200px; overflow-y: auto; z-index: 10;
     }
-    .search-icon {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #999;
-      pointer-events: none;
+    .search-results.active { display: block; }
+    .search-result-item {
+      padding: 10px 16px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f0f0f0;
     }
+    .search-result-item:hover { background: #eef2ff; }
+
+    /* ラジオボタン */
     .radio-group { display: flex; gap: 16px; }
-    .radio-option { flex: 1; }
-    .radio-option input[type="radio"] { display: none; }
     .radio-label {
-      display: block;
-      padding: 12px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-size: 14px;
+      flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;
+      text-align: center; cursor: pointer; font-size: 13px; transition: all 0.2s;
     }
-    .radio-option input[type="radio"]:checked + .radio-label {
-      border-color: #667eea;
-      background: #e3f2fd;
-      color: #667eea;
-      font-weight: 500;
-    }
-    .help-text { font-size: 12px; color: #666; margin-top: 4px; }
-    .error-text { font-size: 12px; color: #f44336; margin-top: 4px; display: none; }
-    .error-text.show { display: block; }
-    .button {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 500;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .button-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-    .button-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-    }
-    .button-primary:disabled { background: #ccc; cursor: not-allowed; transform: none; }
-    .button-secondary {
-      background: white;
-      color: #667eea;
-      border: 2px solid #667eea;
-    }
-    .button-secondary:hover { background: #f5f5f5; }
-    .button-group { display: flex; gap: 12px; margin-top: 24px; }
-    .button-group .button { flex: 1; }
-    .checkbox-field {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 16px;
-      background: #fff3e0;
-      border-radius: 8px;
-      border: 2px solid #ff9800;
-      margin-bottom: 24px;
-    }
-    .checkbox-field input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
-    .checkbox-label { font-size: 14px; color: #333; line-height: 1.6; }
+    .radio-label:has(input:checked) { border-color: #667eea; background: #eef2ff; color: #667eea; font-weight: 500; }
+    .radio-label input { display: none; }
 
-    /* 確認画面 */
-    .confirmation-section { display: none; }
-    .confirmation-section.show { display: block; }
-    .confirm-item { padding: 16px 0; border-bottom: 1px solid #e0e0e0; }
-    .confirm-item:last-child { border-bottom: none; }
-    .confirm-label { font-size: 12px; color: #666; margin-bottom: 4px; }
-    .confirm-value { font-size: 16px; color: #333; font-weight: 500; }
+    /* CB4同意チェック */
+    .cb4-section {
+      display: none; background: #fff8e1; border: 1px solid #ffe082;
+      border-radius: 8px; padding: 12px; margin-bottom: 16px;
+    }
+    .cb4-section.active { display: block; }
+    .cb4-section label { font-size: 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .cb4-section input { width: 18px; height: 18px; margin-top: 2px; }
 
-    @media (max-width: 600px) {
-      body { padding: 0; }
-      .container { border-radius: 0; min-height: 100vh; }
-      .header h1 { font-size: 18px; }
-      .main { padding: 16px; }
-      .radio-group { flex-direction: column; }
+    /* 郵便番号 */
+    .postal-row { display: flex; gap: 8px; }
+    .postal-row input { flex: 1; }
+    .btn-postal {
+      padding: 12px 16px; background: #667eea; color: white; border: none;
+      border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* ボタン */
+    .btn-group { display: flex; gap: 12px; margin-top: 24px; }
+    .btn {
+      flex: 1; padding: 16px; font-size: 14px; font-weight: 500; font-family: inherit;
+      border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-back { background: white; color: #333; border: 2px solid #ddd; }
+    .btn-next { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    .btn-next:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,126,234,0.4); }
+    .btn-next:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    @media (max-width: 480px) {
+      .container { padding: 16px; }
+      .radio-group { flex-direction: column; gap: 8px; }
     }
   </style>
 </head>
 <body>
+  <div class="header">
+    <h1>キャッシュバック口座情報入力</h1>
+    <div class="en">Cashback Bank Account Registration</div>
+  </div>
+
   <div class="container">
-    <div class="header">
-      <h1>キャッシュバック口座情報入力<br><small style="font-size: 14px; font-weight: 400;">Cashback Bank Account Registration</small></h1>
-      <p>振込先の口座情報をご入力ください<br><small style="opacity: 0.8;">Please enter your bank account information</small></p>
+    <div class="steps">
+      <div class="step done"><div class="step-circle"><span class="material-icons" style="font-size:18px">check</span></div><div class="step-label">同意確認<span class="en">Consent</span></div></div>
+      <div class="step-line done"></div>
+      <div class="step active"><div class="step-circle">2</div><div class="step-label">情報入力<span class="en">Input</span></div></div>
+      <div class="step-line"></div>
+      <div class="step inactive"><div class="step-circle">3</div><div class="step-label">確認<span class="en">Confirm</span></div></div>
     </div>
 
-    <div class="main">
-      <div id="formContainer">
-        <!-- ステップインジケーター -->
-        <div class="steps">
-          <div class="step completed">
-            <div class="step-circle">1</div>
-            <div class="step-label">同意確認<br><small style="font-size: 10px;">Agreement</small></div>
-          </div>
-          <div class="step active" id="step2">
-            <div class="step-circle">2</div>
-            <div class="step-label">情報入力<br><small style="font-size: 10px;">Input</small></div>
-          </div>
-          <div class="step" id="step3">
-            <div class="step-circle">3</div>
-            <div class="step-label">確認・送信<br><small style="font-size: 10px;">Confirm</small></div>
-          </div>
-        </div>
+    <!-- 顧客情報表示 -->
+    <div class="card">
+      <div class="card-title"><span class="material-icons">person</span>お客様情報 / Customer Info</div>
+      <div class="info-grid">
+        <div><span class="info-label">氏名</span><br><span class="info-label-en">Name</span></div>
+        <div class="info-value">山田 太郎</div>
+        <div><span class="info-label">電話番号</span><br><span class="info-label-en">Phone</span></div>
+        <div class="info-value">090-1234-5678</div>
+        <div><span class="info-label">金額</span><br><span class="info-label-en">Amount</span></div>
+        <div class="info-value" style="color:#667eea;font-size:16px">50,000 円</div>
+      </div>
+    </div>
 
-        <!-- 入力画面 -->
-        <div id="inputSection">
-          <!-- 確認情報 -->
-          <div class="section">
-            <div class="section-title">
-              <span class="material-icons">info</span>
-              ご確認ください / Please Confirm
-            </div>
-            <div class="info-card">
-              <div class="info-row">
-                <span class="info-label">お名前 / Name</span>
-                <span class="info-value">山田 太郎 様</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">電話番号 / Phone</span>
-                <span class="info-value">090-1234-5678</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">キャッシュバック金額 / Amount</span>
-                <span class="info-value">50,000円</span>
-              </div>
-            </div>
-          </div>
+    <!-- 入力フォーム -->
+    <div class="card">
+      <div class="card-title"><span class="material-icons">account_balance</span>口座情報 / Bank Account</div>
 
-          <!-- メールアドレス -->
-          <div class="section">
-            <div class="form-field">
-              <label class="form-label">
-                メールアドレス / Email Address
-                <span class="required">*</span>
-              </label>
-              <input type="email" class="form-input" id="email" placeholder="example@email.com" autocomplete="email" value="yamada@example.com">
-              <div class="help-text">振込完了通知やエラー発生時の連絡に使用します<br><small style="color: #888;">Used for transfer completion notifications and error alerts</small></div>
-              <div class="error-text" id="emailError">正しいメールアドレスを入力してください / Please enter a valid email address</div>
-            </div>
-          </div>
+      <div class="form-field">
+        <label class="form-label">メールアドレス<span class="en">Email</span><span class="required">*</span></label>
+        <input type="email" class="form-input" placeholder="example@mail.com" value="yamada@example.com">
+      </div>
 
-          <!-- 口座情報 -->
-          <div class="section">
-            <div class="section-title">
-              <span class="material-icons">account_balance</span>
-              振込先口座情報 / Bank Account Information
-            </div>
-
-            <!-- 銀行名 -->
-            <div class="form-field">
-              <label class="form-label">
-                銀行名 / Bank Name（カナ入力）
-                <span class="required">*</span>
-              </label>
-              <div class="search-select">
-                <input type="text" class="search-input" id="bankSearch" placeholder="銀行名をカナで入力（例：ミズホ）" autocomplete="off" value="みずほ銀行">
-                <span class="material-icons search-icon">search</span>
-              </div>
-              <div class="help-text">カナで入力すると候補が表示されます<br><small style="color: #888;">Type in Katakana to see suggestions</small></div>
-            </div>
-
-            <!-- 支店名 -->
-            <div class="form-field">
-              <label class="form-label">
-                支店名 / Branch Name（カナ入力）
-                <span class="required">*</span>
-              </label>
-              <div class="search-select">
-                <input type="text" class="search-input" id="branchSearch" placeholder="支店名をカナで入力（例：トウキヨウ）" value="東京中央支店">
-                <span class="material-icons search-icon">search</span>
-              </div>
-            </div>
-
-            <!-- 預金種目 -->
-            <div class="form-field">
-              <label class="form-label">
-                預金種目 / Account Type
-                <span class="required">*</span>
-              </label>
-              <div class="radio-group">
-                <div class="radio-option">
-                  <input type="radio" name="accountType" id="typeOrdinary" value="ordinary" checked>
-                  <label for="typeOrdinary" class="radio-label">普通預金<br><small style="font-size: 11px;">Savings</small></label>
-                </div>
-                <div class="radio-option">
-                  <input type="radio" name="accountType" id="typeCurrent" value="current">
-                  <label for="typeCurrent" class="radio-label">当座預金<br><small style="font-size: 11px;">Checking</small></label>
-                </div>
-              </div>
-            </div>
-
-            <!-- 口座番号 -->
-            <div class="form-field">
-              <label class="form-label">
-                口座番号 / Account Number
-                <span class="required">*</span>
-              </label>
-              <input type="text" class="form-input" id="accountNumber" placeholder="1234567" maxlength="7" inputmode="numeric" value="1234567">
-            </div>
-
-            <!-- 口座名義 -->
-            <div class="form-field">
-              <label class="form-label">
-                口座名義 / Account Holder Name（カナ）
-                <span class="required">*</span>
-              </label>
-              <input type="text" class="form-input" id="accountName" placeholder="ヤマダ タロウ" value="ヤマダ　タロウ">
-            </div>
-
-            <!-- 契約者との続柄 -->
-            <div class="form-field">
-              <label class="form-label">
-                契約者との続柄 / Relationship to Contractor
-                <span class="required">*</span>
-              </label>
-              <select class="form-input" id="relationship">
-                <option value="">選択してください / Please select</option>
-                <option value="本人" selected>本人 / Self</option>
-                <option value="配偶者">配偶者 / Spouse</option>
-                <option value="親子">親子 / Parent or Child</option>
-              </select>
-              <div class="help-text" style="color: #e65100;">
-                ※口座名義は原則ご契約者本人のものをご登録ください。ご本人名義の口座がない場合、一親等以内のご親族の口座もご利用いただけます。<br>
-                <small style="color: #888;">Please register an account in the contractor's name. If unavailable, accounts of first-degree relatives may be used.</small>
-              </div>
-            </div>
-
-            <!-- 口座名義人 住所 -->
-            <div class="form-field">
-              <label class="form-label">
-                口座名義人 郵便番号 / Account Holder Postal Code
-                <span class="optional">（住所自動入力 / Auto-fill）</span>
-              </label>
-              <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" class="form-input" id="postalCode" placeholder="1500001" maxlength="8" inputmode="numeric" autocomplete="postal-code" style="flex: 1;">
-                <button type="button" class="button button-secondary" id="postalSearchBtn" style="width: auto; padding: 12px 16px; white-space: nowrap;">
-                  <span class="material-icons" style="font-size: 18px;">search</span>
-                  検索
-                </button>
-              </div>
-              <div class="help-text">ハイフンなし7桁で入力してください<br><small style="color: #888;">Enter 7 digits without hyphen</small></div>
-            </div>
-            <div class="form-field">
-              <label class="form-label">
-                口座名義人 住所 / Account Holder Address
-                <span class="required">*</span>
-              </label>
-              <input type="text" class="form-input" id="address" placeholder="例: 東京都渋谷区神宮前1-2-3" autocomplete="street-address">
-              <div class="help-text">都道府県から番地・建物名まで入力してください<br><small style="color: #888;">Enter full address including prefecture, city, and building name</small></div>
-              <div class="error-text" id="addressError">住所を入力してください / Please enter your address</div>
-            </div>
-          </div>
-
-          <!-- 戻る・確認ボタン -->
-          <div class="button-group">
-            <button class="button button-secondary" id="backToConsentButton">
-              <span class="material-icons">arrow_back</span>
-              戻る / Back
-            </button>
-            <button class="button button-primary" id="confirmButton" onclick="showConfirmation()">
-              <span class="material-icons">check_circle</span>
-              確認画面へ / Confirm
-            </button>
-          </div>
-        </div>
-
-        <!-- 確認画面 -->
-        <div class="confirmation-section" id="confirmationSection">
-          <div class="section">
-            <div class="section-title">
-              <span class="material-icons">fact_check</span>
-              入力内容の確認 / Confirmation
-            </div>
-            <p style="color: #666; font-size: 14px; margin-bottom: 24px;">
-              以下の内容でよろしければ「送信する」ボタンを押してください<br>
-              <small style="color: #888;">Please review and click "Submit" if correct</small>
-            </p>
-
-            <div class="info-card">
-              <div class="confirm-item">
-                <div class="confirm-label">お名前 / Name</div>
-                <div class="confirm-value" id="confirmName">山田 太郎</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">電話番号 / Phone</div>
-                <div class="confirm-value" id="confirmPhone">090-1234-5678</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">メールアドレス / Email</div>
-                <div class="confirm-value" id="confirmEmail">yamada@example.com</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">キャッシュバック金額 / Amount</div>
-                <div class="confirm-value" id="confirmAmount">50,000円</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">銀行名 / Bank</div>
-                <div class="confirm-value">みずほ銀行</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">支店名 / Branch</div>
-                <div class="confirm-value">東京中央支店</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">預金種目 / Account Type</div>
-                <div class="confirm-value">普通預金</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">口座番号 / Account No.</div>
-                <div class="confirm-value">1234567</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">口座名義 / Account Holder</div>
-                <div class="confirm-value">ヤマダ　タロウ</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">口座名義人 住所 / Account Holder Address</div>
-                <div class="confirm-value" id="confirmAddress">-</div>
-              </div>
-              <div class="confirm-item">
-                <div class="confirm-label">契約者との続柄 / Relationship</div>
-                <div class="confirm-value">本人</div>
-              </div>
-            </div>
-
-            <div class="button-group">
-              <button class="button button-secondary" onclick="backToInput()">
-                <span class="material-icons">arrow_back</span>
-                戻る / Back
-              </button>
-              <button class="button button-primary">
-                <span class="material-icons">send</span>
-                送信する / Submit
-              </button>
-            </div>
+      <div class="form-field">
+        <label class="form-label">銀行名<span class="en">Bank Name</span><span class="required">*</span></label>
+        <div class="search-wrapper">
+          <input type="text" class="form-input" id="bankInput" placeholder="銀行名を入力して検索" value="みずほ銀行" onfocus="showBankResults()" oninput="searchBanks()">
+          <div class="search-results" id="bankResults">
+            <div class="search-result-item" onclick="selectBank('みずほ銀行')">みずほ銀行</div>
+            <div class="search-result-item" onclick="selectBank('三菱UFJ銀行')">三菱UFJ銀行</div>
+            <div class="search-result-item" onclick="selectBank('三井住友銀行')">三井住友銀行</div>
+            <div class="search-result-item" onclick="selectBank('りそな銀行')">りそな銀行</div>
+            <div class="search-result-item" onclick="selectBank('ゆうちょ銀行')">ゆうちょ銀行</div>
           </div>
         </div>
       </div>
+
+      <!-- ゆうちょ銀行アラート -->
+      <div class="yucho-alert" id="yuchoAlert">
+        <strong>ゆうちょ銀行をご利用の方へ / For Japan Post Bank users:</strong><br>
+        通帳の記号・番号から振込用の口座番号への変換が必要です。<br>
+        <a href="https://www.jp-bank.japanpost.jp/kojin/sokin/furikomi/kouza/kj_sk_fm_kz_1.html" target="_blank">変換ツールはこちら</a>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">支店名<span class="en">Branch Name</span><span class="required">*</span></label>
+        <div class="search-wrapper">
+          <input type="text" class="form-input" id="branchInput" placeholder="支店名を入力して検索" value="東京中央支店" onfocus="showBranchResults()">
+          <div class="search-results" id="branchResults">
+            <div class="search-result-item">東京中央支店</div>
+            <div class="search-result-item">東京営業部</div>
+            <div class="search-result-item">新宿支店</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">口座種別<span class="en">Account Type</span><span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="accountType" value="ordinary" checked>普通預金<br><span style="font-size:10px;color:#999">Savings</span></label>
+          <label class="radio-label"><input type="radio" name="accountType" value="checking">当座預金<br><span style="font-size:10px;color:#999">Checking</span></label>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">口座番号<span class="en">Account Number</span><span class="required">*</span></label>
+        <input type="text" class="form-input" placeholder="7桁の数字" value="1234567" maxlength="7" inputmode="numeric">
+        <div class="help-text">7桁の数字を入力（先頭の0は自動補完されます）<div class="help-text-en">Enter 7 digits (leading zeros are auto-filled)</div></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">口座名義<span class="en">Account Holder</span><span class="required">*</span></label>
+        <input type="text" class="form-input" placeholder="全角カタカナで入力" value="ヤマダ　タロウ">
+        <div class="help-text">全角カタカナで入力してください<div class="help-text-en">Enter in full-width Katakana</div></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">契約者との関係<span class="en">Relationship</span><span class="required">*</span></label>
+        <select class="form-select" id="relationship" onchange="toggleCB4()">
+          <option value="self" selected>本人 / Self</option>
+          <option value="spouse">配偶者 / Spouse</option>
+          <option value="parent_child">親子 / Parent/Child</option>
+        </select>
+      </div>
+
+      <!-- CB4同意（本人以外の場合） -->
+      <div class="cb4-section" id="cb4Section">
+        <label>
+          <input type="checkbox" id="cb4">
+          契約者本人ではない口座への振込に同意します。振込先口座名義人の同意を得ています。<br>
+          <span style="color:#999;font-size:11px">I agree to transfer to an account not in my name. I have obtained consent from the account holder.</span>
+        </label>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">郵便番号<span class="en">Postal Code</span></label>
+        <div class="postal-row">
+          <input type="text" class="form-input" id="postalCode" placeholder="1600023" maxlength="7" inputmode="numeric" value="1600023">
+          <button class="btn-postal" onclick="searchPostal()">検索</button>
+        </div>
+        <div class="help-text">ハイフンなし7桁<div class="help-text-en">7 digits without hyphen</div></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">住所<span class="en">Address</span><span class="required">*</span></label>
+        <input type="text" class="form-input" id="address" value="東京都新宿区西新宿1-1-1">
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-back" onclick="location.href='form-consent.html'"><span class="material-icons">arrow_back</span>戻る</button>
+      <button class="btn btn-next" onclick="location.href='customer-form.html'">次へ<span class="material-icons">arrow_forward</span></button>
     </div>
   </div>
 
   <script>
-    // 郵便番号検索（実際のAPI）
-    const postalCodeEl = document.getElementById('postalCode');
-    postalCodeEl.addEventListener('input', function(e) {
-      e.target.value = e.target.value.replace(/[^0-9\-]/g, '');
-      const digits = e.target.value.replace(/\-/g, '');
-      if (digits.length === 7) {
-        searchPostalCode(digits);
+    function showBankResults() { document.getElementById('bankResults').classList.add('active'); }
+    function showBranchResults() { document.getElementById('branchResults').classList.add('active'); }
+    function selectBank(name) {
+      document.getElementById('bankInput').value = name;
+      document.getElementById('bankResults').classList.remove('active');
+      if (name === 'ゆうちょ銀行') {
+        document.getElementById('yuchoAlert').style.display = 'block';
+      } else {
+        document.getElementById('yuchoAlert').style.display = 'none';
+      }
+    }
+    function searchBanks() {
+      var val = document.getElementById('bankInput').value;
+      document.getElementById('yuchoAlert').style.display = 'none';
+      if (val.length > 0) showBankResults(); else document.getElementById('bankResults').classList.remove('active');
+    }
+
+    function toggleCB4() {
+      var rel = document.getElementById('relationship').value;
+      document.getElementById('cb4Section').classList.toggle('active', rel !== 'self');
+    }
+
+    function searchPostal() {
+      var code = document.getElementById('postalCode').value;
+      if (code.length === 7) {
+        document.getElementById('address').value = '東京都新宿区西新宿';
+      }
+    }
+
+    // クリックで検索結果を閉じる
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-wrapper')) {
+        document.querySelectorAll('.search-results').forEach(function(el) { el.classList.remove('active'); });
       }
     });
-
-    document.getElementById('postalSearchBtn').addEventListener('click', function() {
-      const digits = postalCodeEl.value.replace(/\-/g, '');
-      if (digits.length === 7) {
-        searchPostalCode(digits);
-      }
-    });
-
-    async function searchPostalCode(zipcode) {
-      try {
-        const response = await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + zipcode);
-        const result = await response.json();
-        if (result.status === 200 && result.results && result.results.length > 0) {
-          const addr = result.results[0];
-          const fullAddress = addr.address1 + addr.address2 + addr.address3;
-          document.getElementById('address').value = fullAddress;
-          document.getElementById('address').focus();
-        }
-      } catch (error) {
-        console.error('Postal code search error:', error);
-      }
-    }
-
-    function showConfirmation() {
-      const address = document.getElementById('address').value.trim();
-      if (!address) {
-        document.getElementById('addressError').classList.add('show');
-        return;
-      }
-      document.getElementById('addressError').classList.remove('show');
-
-      document.getElementById('confirmAddress').textContent = address;
-      document.getElementById('inputSection').style.display = 'none';
-      document.getElementById('confirmationSection').classList.add('show');
-
-      document.getElementById('step2').classList.remove('active');
-      document.getElementById('step2').classList.add('completed');
-      document.getElementById('step3').classList.add('active');
-      window.scrollTo(0, 0);
-    }
-
-    function backToInput() {
-      document.getElementById('confirmationSection').classList.remove('show');
-      document.getElementById('inputSection').style.display = 'block';
-
-      document.getElementById('step2').classList.remove('completed');
-      document.getElementById('step2').classList.add('active');
-      document.getElementById('step3').classList.remove('active');
-      window.scrollTo(0, 0);
-    }
   </script>
 </body>
 </html>
